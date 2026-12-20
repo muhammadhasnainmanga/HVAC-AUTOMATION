@@ -5,6 +5,7 @@ import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as content from "./content.js";
+import { pakistanPath } from "./pakistan-map-path.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -38,7 +39,7 @@ app.use((req,res,next) => {
   next();
 });
 app.use("/assets", express.static(path.join(root, "public")));
-for (const font of ["barlow", "barlow-condensed", "ibm-plex-mono"]) {
+for (const font of ["barlow", "barlow-condensed", "ibm-plex-mono", "instrument-sans", "archivo", "inter"]) {
   app.use("/fonts/" + font, express.static(path.join(root, "node_modules/@fontsource", font, "files")));
 }
 app.use("/icons", express.static(path.join(root, "node_modules/lucide-static/icons")));
@@ -46,7 +47,7 @@ app.use(express.urlencoded({extended:false, limit:"16kb", parameterLimit:40}));
 const blank = () => ({requestId:randomUUID(),equipment:[]});
 function page(req,res,route,extra={}) {
   const [title,description,view] = pages[route] || ["Page not found", "Find your way back to our HVAC services.", "missing"];
-  res.render("page", {...content,title,description,view,route,site,service:content.services.find(s=>s.url===route),
+  res.render("page", {...content,pakistanPath,title,description,view,route,site,service:content.services.find(s=>s.url===route),
     values:blank(), errors:[], sent:false, ...extra});
 }
 app.get("/robots.txt", (_req,res) => res.type("text/plain").send("User-agent: *\nAllow: /\n" + (site ? "Sitemap: "+site+"/sitemap.xml\n" : "")));
