@@ -9,7 +9,6 @@
   <% if(site && route && !sent){ %><link rel="canonical" href="<%= site+route %>"><meta property="og:url" content="<%= site+route %>"><meta property="og:image" content="<%= site %>/assets/images/rooftop-chiller.webp"><meta property="og:image:alt" content="Illustrative commercial cooling equipment"><meta name="twitter:image" content="<%= site %>/assets/images/rooftop-chiller.webp"><% } %>
   <link rel="preload" href="/fonts/inter/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css">
-  <% if(view==="home"){ %><link rel="preload" as="image" href="/assets/images/rooftop-chiller.webp"><% } %>
   <script type="application/ld+json"><%- JSON.stringify({"@context":"https://schema.org","@type":"HVACBusiness",name:company,foundingDate:"1998",areaServed:"Pakistan",numberOfEmployees:{"@type":"QuantitativeValue",value:21},address:{"@type":"PostalAddress",addressLocality:"Karachi",addressRegion:"Sindh",addressCountry:"PK"},...(site ? {url:site,"@id":site+"/#business",logo:site+"/assets/mark.svg"} : {})}).replace(/</g,"\\u003c") %></script>
   <meta name="theme-color" content="#236fc5">
   <meta property="og:locale" content="en_PK">
