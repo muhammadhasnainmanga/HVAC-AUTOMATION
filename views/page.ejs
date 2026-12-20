@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en-PK">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %><%= view === "about" ? "" : " | Hashim Engineering" %></title>
+  <meta name="description" content="<%= description %>">
+  <meta property="og:title" content="<%= title %>"><meta property="og:description" content="<%= description %>">
+  <meta property="og:type" content="website"><meta property="og:site_name" content="<%= company %>">
+  <% if(site && route && !sent){ %><link rel="canonical" href="<%= site+route %>"><meta property="og:url" content="<%= site+route %>"><meta property="og:image" content="<%= site %>/assets/images/rooftop-chiller.webp"><meta property="og:image:alt" content="Illustrative commercial cooling equipment"><meta name="twitter:image" content="<%= site %>/assets/images/rooftop-chiller.webp"><% } %>
+  <link rel="preload" href="/fonts/barlow/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/assets/site.css">
+  <% if(view==="home"){ %><link rel="preload" as="image" href="/assets/images/rooftop-chiller.webp"><% } %>
+  <script type="application/ld+json"><%- JSON.stringify({"@context":"https://schema.org","@type":"HVACBusiness",name:company,foundingDate:"1998",areaServed:"Pakistan",numberOfEmployees:{"@type":"QuantitativeValue",value:21},address:{"@type":"PostalAddress",addressLocality:"Karachi",addressRegion:"Sindh",addressCountry:"PK"},...(site ? {url:site,"@id":site+"/#business",logo:site+"/assets/mark.svg"} : {})}).replace(/</g,"\\u003c") %></script>
+  <meta name="theme-color" content="#236fc5">
+  <meta property="og:locale" content="en_PK">
+  <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="<%= title %>"><meta name="twitter:description" content="<%= description %>">
+  <% if(sent || view==="missing"){ %><meta name="robots" content="noindex,follow"><% } %>
+  <% if(site && route && !sent){ %>
+  <script type="application/ld+json"><%- JSON.stringify({"@context":"https://schema.org","@type":view==="about"?"AboutPage":view==="contact"?"ContactPage":"WebPage",name:title,description,url:site+route,inLanguage:"en-PK",isPartOf:{"@type":"WebSite",name:company,url:site},...(route!=="/"?{breadcrumb:{"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:site+"/"},{"@type":"ListItem",position:2,name:title,item:site+route}]}}:{})}).replace(/</g,"\\u003c") %></script>
+  <% } %>
+  <% if(view==="services"){ %>
+  <script type="application/ld+json"><%- JSON.stringify({"@context":"https://schema.org","@type":"ItemList",itemListElement:services.map((s,i)=>({"@type":"ListItem",position:i+1,item:{"@type":"Service",name:s.title,description:s.summary,areaServed:"Pakistan",provider:{"@type":"HVACBusiness",name:company},...(site?{url:site+"/services#"+(s.slug==="maintenance-contracts"?"contracts":s.slug)}:{})}}))}).replace(/</g,"\\u003c") %></script>
+  <% } %>
+  <script src="/assets/menu.js" defer></script>
+</head><body class="view-<%= view %>">
+<a class="skip" href="#main">Skip to content</a>
+<div class="utility"><div class="wrap"><span><i class="signal"></i> Cooling care for your business</span><span><img src="/icons/map-pin.svg" alt=""> Karachi, Pakistan <b>/</b> Est. 1998</span></div></div>
+<header class="header"><div class="wrap navrow">
+  <a class="identity" href="/" aria-label="Hashim Engineering Associates home"><img src="/assets/mark.svg" alt=""><span><strong>HASHIM</strong><small>ENGINEERING ASSOCIATES</small></span></a>
+  <button class="menubtn" aria-expanded="false" aria-controls="nav" hidden>Menu <img src="/icons/menu.svg" alt=""></button>
+  <nav id="nav" aria-label="Main navigation">
+  <% for(const [url,label] of [["/services","Services"],["/products","Products"],["/projects","Projects"],["/about","About"]]){ %>
+  <a href="<%= url %>" <%- route===url ? 'aria-current="page"' : '' %>><%= label %></a><% } %>
+  </nav>
+</div></header>
+<main id="main">
+<% if(view==="home"){ %><%- include("home") %><% } else { %>
+<% if(["services","products","projects","about"].includes(view)){ %>
+<%- include("inner-hero") %>
+<% } else { %>
+<section class="pagehead"><div class="wrap">
+  <a class="crumb" href="/">Home</a><span class="crumbsep"> / </span><span class="crumb"><%= ({products:"Products",services:"Services",contracts:"Maintenance contracts",detail:"Engineering services",projects:"Projects",equipment:"Equipment & brands",about:"Company profile",contact:"Inquiries",missing:"Page not found"})[view] %></span>
+  <h1><%= ({products:"Compressors, parts & refrigeration oils",services:"Commercial HVAC services",contracts:"HVAC maintenance contracts",detail:service?.title,projects:"Projects & clients",equipment:"Equipment & brands",about:"About Hashim Engineering Associates",contact:sent?"Inquiry received":"Schedule a visit",missing:"Page not found"})[view] %></h1>
+  <p><%= ({products:"Compressors, replacement parts and refrigeration oils. Tell us what your equipment needs and we will help with availability.",services:"Chiller repairs, compressor overhauls, installations and annual maintenance for commercial and industrial facilities in Karachi and across Pakistan.",contracts:"One maintenance partner for the air-conditioning systems across your facility. Build an annual maintenance contract and service level agreement around the way your site operates.",detail:service?.summary,projects:"Current annual contracts and previous engineering work across Pakistan.",equipment:"Explore the systems we have worked on and the brands we handle for compressor and refrigeration oil supply.",about:"Commercial and industrial HVAC engineering from Karachi, Pakistan, since 1998.",contact:sent?"Your request has been saved. Our team will contact you to agree a visit or discussion time.":"Tell us about your site, equipment or supply requirements. Our engineering team will use these details to review your inquiry.",missing:"The address you entered doesn’t match a page on this site."})[view] %></p>
+</div></section>
+<% } %>
+<%- include(view==="detail" || view==="missing" ? view : "inner-"+view) %>
+<% } %>
+</main>
+<% if(view!=="home" && view!=="contact" && view!=="missing"){ %><section class="cta"><div class="wrap ctarow"><div><div class="eyebrow">Facility assessment</div><h2>Let’s discuss your cooling needs.</h2></div><a href="/contact" class="button">Schedule a visit <span aria-hidden="true">↗</span></a></div></section><% } %>
+<footer class="site-footer"><div class="wrap footer-panel"><div class="footer-links"><h3>Hashim Engineering Associates</h3><a href="/services">Services</a><a href="/products">Products</a><a href="/projects">Projects</a><a href="/about">About us</a></div><div class="footer-links"><h3>Let’s talk about your facility</h3><a href="/contact">Schedule a visit &rarr;</a><a href="/contact?visit=contract">Discuss a maintenance contract</a><p>Karachi, Sindh, Pakistan</p></div></div><div class="wrap footer-bottom"><span>&copy; <%= new Date().getFullYear() %> Hashim Engineering Associates. Cooling care since 1998.</span></div></footer>
+</body></html>
+

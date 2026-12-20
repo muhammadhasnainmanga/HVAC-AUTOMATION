@@ -1,0 +1,14 @@
+<% if(sent){ %><div class="section wrap"><a class="button" href="/">Return home ↗</a></div><% } else { %><section class="section wrap contactgrid">
+<aside><div class="eyebrow"><span></span> Engineering inquiries</div><h2>Tell us what you need.</h2><p>Describe the problem or the support you need. For maintenance, include the equipment count and preferred schedule if known. For supply, share the make and model. We will contact you to agree the next step.</p><div class="location"><img src="/icons/map-pin.svg" alt=""><div><strong>Head office & workshop</strong><br>Karachi, Pakistan</div></div></aside>
+<form method="post" action="/contact"><% if(errors.length){ %><div class="error" role="alert"><strong>Please check your inquiry</strong><ul><% for(const error of errors){ %><li><%= error %></li><% } %></ul></div><% } %>
+<input type="hidden" name="requestId" value="<%= values.requestId %>"><p class="formnote">Fields marked * are required.</p>
+<div class="fields"><% for(const [key,label,type,auto,max] of [["organization","Organization","text","organization",160],["person","Contact person","text","name",120],["email","Email","email","email",254],["phone","Contact number","tel","tel",40]]){ %><label><%= label %> *<input name="<%= key %>" type="<%= type %>" autocomplete="<%= auto %>" maxlength="<%= max %>" value="<%= values[key] %>" required></label><% } %>
+<label>Facility type *<select name="facility" required><option value="">Select a facility</option><% for(const kind of facilities){ %><option <%= values.facility===kind?"selected":"" %>><%= kind %></option><% } %></select></label>
+<label>Site location *<input name="location" maxlength="180" value="<%= values.location %>" placeholder="City or industrial area" required></label>
+<label>Service of interest<select name="topic"><option value="">Select a service</option><% for(const s of services){ %><option <%= values.topic===s.title?"selected":"" %>><%= s.title %></option><% } %></select></label>
+<label>Maintenance plan<select name="plan"><option value="">Undecided / other inquiry</option><% for(const name of plans){ %><option <%= values.plan===name?"selected":"" %>><%= name %></option><% } %></select></label></div>
+<label>Number of AC or HVAC units<input name="units" type="number" min="1" max="1000000" value="<%= values.units %>"></label>
+<fieldset><legend>Equipment types</legend><div class="checks"><% for(const kind of equipment){ %><label><input type="checkbox" name="equipment" value="<%= kind %>" <%= values.equipment.includes(kind)?"checked":"" %>><%= kind %></label><% } %></div></fieldset>
+<label>How can we help? *<textarea name="requirements" rows="5" maxlength="4000" required><%= values.requirements %></textarea></label>
+<button class="button" type="submit">Send visit request <span>↗</span></button></form></section><% } %>
+
