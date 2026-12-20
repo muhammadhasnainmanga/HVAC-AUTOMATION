@@ -30,8 +30,9 @@
   <a class="identity" href="/" aria-label="Hashim Engineering Associates home"><img src="/assets/mark.svg" alt=""><span><strong>HASHIM</strong><small>ENGINEERING ASSOCIATES</small></span></a>
   <button class="menubtn" aria-expanded="false" aria-controls="nav" hidden>Menu <img src="/icons/menu.svg" alt=""></button>
   <nav id="nav" aria-label="Main navigation">
-  <% for(const [url,label] of [["/about","About"],["/services","Services"],["/projects","Project"],["/products","Products"]]){ %>
+  <% for(const [url,label] of [["/about","About"],["/services","Services"],["/projects","Project"]]){ %>
   <a href="<%= url %>" <%- route===url ? 'aria-current="page"' : '' %>><%= label %></a><% } %>
+  <div class="nav-products"><a href="/products" <%- route==="/products" ? 'aria-current="page"' : '' %>>Products</a><button type="button" class="products-toggle" aria-label="Show product categories" aria-expanded="false" aria-controls="products-submenu"><span aria-hidden="true"></span></button><div class="products-submenu" id="products-submenu"><a href="/products#spare-parts">Compressor parts</a><a href="/products#refrigeration-oils">Refrigeration oils</a></div></div>
   </nav>
   <a class="nav-contact" href="/contact">Book a visit <span aria-hidden="true">↗</span></a>
 </div></header>
