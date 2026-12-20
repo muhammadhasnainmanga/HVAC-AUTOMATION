@@ -6,6 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import * as content from "./content.js";
 import { pakistanPath } from "./pakistan-map-path.js";
+import { innerPages, companyFacts, serviceNames, projectClients, clientLogos } from "./inner-content.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -25,6 +26,21 @@ const pages = {
 };
 delete pages["/maintenance-contracts"];
 delete pages["/equipment"];
+pages['/about'][0]='About Hashim Engineering Associates | HVAC Company in Karachi Since 1998';
+pages['/services'][0]='HVAC Services in Karachi | Chiller Repair, AMC & Compressor Overhaul';
+pages['/projects'][0]='Clients & Projects | Hashim Engineering Associates';
+for(const name of ['about','services','projects']) app.get('/'+name+'.md',(_req,res)=>{
+ const data=innerPages[name];
+ let lines=['# '+data.title,'',data.intro,''];
+ if(name==='about') lines.push('| Company fact | Details |','| --- | --- |',...companyFacts.map(([k,v])=>'| '+k+' | '+v+' |'),'| Coverage | '+content.cities.join(', ')+' |');
+ if(name==='services') for(const s of content.services) lines.push('## '+serviceNames[s.slug],s.slug==='compressors'?'Workshop dismantling, inspection, overhaul, repair and recommissioning.':s.summary,...(s.slug==='compressors'?['Dismantling and inspection','Complete overhauls','Fault diagnosis and repair','Replacement support and recommissioning']:s.items).map(v=>'- '+v),'');
+ if(name==='services') lines.push('## Brands we have worked on',content.brands[0].items.join(', '));
+ if(name==='projects'){lines.push('## Current annual contracts','K-Electric · Shell Pakistan');for(const [sector,names] of Object.entries(projectClients))lines.push('## '+sector,...names.map(n=>'- '+n));lines.push('## Work locations',content.cities.join(', '),'Karachi: head office & workshop.');}
+ for(const [q,a] of data.faq)lines.push('## '+q,a,'');
+ lines.push('Request a free site assessment: /contact','WhatsApp: https://wa.me/923202953225');
+ res.type('text/markdown').send(lines.join('\n'));
+});
+app.get('/llms.txt',(_req,res)=>res.type('text/plain').send('# Hashim Engineering Associates\n\nCommercial and industrial HVAC engineering in Pakistan.\n\n- [About](/about.md): Company identity, Karachi workshop and facts.\n- [Services](/services.md): Chiller repairs, compressor overhauls, AMC, installation and controls.\n- [Projects](/projects.md): Current contracts, past clients and work locations.\n- [Products](/products): Compressors, parts and refrigeration oils.\n'));
 pages["/products"] = ["Compressors, Spare Parts & Refrigeration Oils", "Explore compressor supply, spare parts and refrigeration oil brands from Hashim Engineering Associates.", "products"];
 app.get("/maintenance-contracts", (req,res)=>res.redirect(301,"/services#contracts"));
 app.get("/equipment", (req,res)=>res.redirect(301,"/products"));
@@ -47,7 +63,7 @@ app.use(express.urlencoded({extended:false, limit:"16kb", parameterLimit:40}));
 const blank = () => ({requestId:randomUUID(),equipment:[]});
 function page(req,res,route,extra={}) {
   const [title,description,view] = pages[route] || ["Page not found", "Find your way back to our HVAC services.", "missing"];
-  res.render("page", {...content,pakistanPath,title,description,view,route,site,service:content.services.find(s=>s.url===route),
+  res.render("page", {...content,pakistanPath,innerPages,companyFacts,serviceNames,projectClients,clientLogos,title,description,view,route,site,service:content.services.find(s=>s.url===route),
     values:blank(), errors:[], sent:false, ...extra});
 }
 app.get("/robots.txt", (_req,res) => res.type("text/plain").send("User-agent: *\nAllow: /\n" + (site ? "Sitemap: "+site+"/sitemap.xml\n" : "")));

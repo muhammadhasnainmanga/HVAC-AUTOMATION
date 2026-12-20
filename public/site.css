@@ -451,7 +451,8 @@ h2{font-weight:600}
 .nav-contact{justify-self:end;display:inline-flex;align-items:center;gap:14px;border-radius:100px;background:#fff;color:#144f91;padding:9px 17px;font-size:13px;font-weight:700;white-space:nowrap}
 .nav-contact span{font-size:17px;font-weight:400}
 .nav-contact:hover{background:#d8eafb}
-.businesshero{padding-top:137px;padding-bottom:35px;background:linear-gradient(118deg,#163f7c,#236fc5 54%,#174982)}
+:root{--hero-background:linear-gradient(118deg,#163f7c,#236fc5 54%,#174982)}
+.businesshero{padding-top:137px;padding-bottom:35px;background:var(--hero-background)}
 .hero-layout{grid-template-columns:1fr 1.12fr;gap:44px;min-height:465px}
 .hero-copy h1{font-family:"Barlow Condensed",sans-serif;font-size:clamp(54px,5vw,74px);line-height:1.02;max-width:600px}
 .hero-copy h1 em{color:#d0e9ff}
@@ -620,6 +621,34 @@ body{font-size:17px;line-height:1.65}
 @media(max-width:640px){.hero-blueprint{height:270px}}
 @media(prefers-reduced-motion:reduce){.bp-fan,.bp-pipe-flow,.bp-wire,.bp-wire-trace,.bp-air path,.bp-control circle,.bp-gauge{animation:none}}
 .hero-blueprint-v2 svg{overflow:visible;filter:drop-shadow(0 15px 22px #0a376b44)}
+/* Page entrance for text only. */
+@keyframes text-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+  main :is(h1,h2,h3,p,.hero-actions){animation:text-rise .65s cubic-bezier(.2,.7,.25,1) both}
+  main h1{animation-delay:.08s}
+}
+/* Focused company, service and proof pages. */
+:is(.view-about,.view-services,.view-projects){color:var(--ink)}
+.focused-hero{padding:135px 0 70px}
+.inner-hero,.pagehead{background:var(--hero-background);color:#fff}
+.pagehead p,.pagehead .crumb,.pagehead .crumbsep{color:#dfebfc}
+
+.focused-hero h1{max-width:920px;font:600 clamp(44px,5vw,68px)/1.05 Archivo,Arial,sans-serif;letter-spacing:-.02em;margin:18px 0 22px;color:#fff}
+.focused-hero .eyebrow{margin-top:28px;color:#dfedff;font:600 12px Inter,Arial,sans-serif}
+.focused-intro{max-width:790px;color:#e6effc;font-size:18px;line-height:1.65;margin-bottom:28px}
+.focused-hero .textlink{color:#e0f2fe}
+.mobile-contact-bar{display:none}
+@media(max-width:640px){.mobile-contact-bar{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:1fr 1fr 1.5fr;padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid #d7e3ee;z-index:19}.mobile-contact-bar a{min-height:52px;display:grid;place-items:center;font-size:13px;font-weight:600;color:#12325e}.mobile-contact-bar a:last-child{background:#205fa8;color:#fff}:is(.view-about,.view-services,.view-projects){padding-bottom:60px}:is(.view-about,.view-services,.view-projects) .wa-widget{bottom:78px}}
+.inner-hero .button{background:#fff;border-color:#fff;color:#174e91;box-shadow:0 8px 25px #062d6b26}
+.inner-hero .button:hover{background:#edf5ff;border-color:#edf5ff}
+.identity-strip{display:grid;grid-template-columns:repeat(4,1fr);padding-block:32px;border-bottom:1px solid #d7e3ee;gap:22px}.identity-strip strong,.identity-strip span{display:block}.identity-strip strong{font:600 30px Archivo,Arial,sans-serif}.identity-strip span{font-size:14px;color:#5b7186;margin-top:6px}
+.company-profile{display:grid;grid-template-columns:1fr 1fr;gap:60px}.company-profile p+p{margin-top:18px}
+.facts-scroll{overflow-x:auto;margin-top:28px}.company-facts{width:100%;border-collapse:collapse;font-size:17px}.company-facts th,.company-facts td{padding:19px 20px;border-bottom:1px solid #d7e3ee;text-align:left;vertical-align:top}.company-facts th{width:30%;background:#edf2f8;font-weight:600;position:sticky;left:0}.quiet-crosslink{margin-top:28px;margin-bottom:35px}
+:is(.view-about,.view-services,.view-projects) :is(.servicecard,.project-client,.sector-card){border:1px solid #d7e3ee;border-radius:4px;box-shadow:none;background:#fff;padding:28px}
+.view-services .service-grid h3{font:600 25px/1.2 Archivo,Arial,sans-serif;margin:12px 0}.view-services .service-grid p{font-size:17px;line-height:1.65}.view-services .amc-scope{border-top:3px solid #236fc5;background:#edf4fc}.service-actions{display:flex;flex-wrap:wrap;gap:12px 22px;margin-top:20px}.equipment-note{border-top:1px solid #d7e3ee;padding-top:17px;color:#5b7186}.view-services .textlink{min-height:44px}.booking-steps{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid #d7e3ee;padding-block:30px;gap:25px}.booking-steps span{display:block;color:#2574bd;font:500 14px 'IBM Plex Mono',monospace;margin-bottom:8px}.booking-steps strong{font-size:17px}
+.view-projects .project-active-grid{margin-top:30px}.view-projects .contract-status{font:500 13px Inter,Arial,sans-serif}.view-projects .contract-status i{background:#236fc5}.view-projects .project-client h3{font:600 26px Archivo,Arial,sans-serif}.view-projects .sector-grid{margin-top:30px}.view-projects .sector-card li{font-size:15px;line-height:1.7}.proof-map{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:45px}.coverage-index{columns:2;padding-left:20px;margin-top:22px;font-size:15px}.view-projects .project-map{width:100%}
+:is(.view-about,.view-services,.view-projects) .site-footer{background:#fff;background-image:none}
+@media(max-width:700px){.focused-hero{padding:110px 0 45px}.focused-hero h1{font-size:44px}.identity-strip{grid-template-columns:1fr 1fr}.company-profile,.proof-map{grid-template-columns:1fr;gap:25px}.booking-steps{grid-template-columns:1fr}.company-facts{min-width:530px}.focused-hero .actions{align-items:flex-start;flex-direction:column}}
 .hero-visual.repair-scene{height:auto;min-height:380px;border:0;border-radius:0;background:none;box-shadow:none;overflow:visible;display:flex;align-items:center}
 .repair-scene:after{display:none}
 .repair-scene svg{display:block;width:100%;height:auto;overflow:visible}
@@ -644,3 +673,50 @@ body{font-size:17px;line-height:1.65}
 .bp-v2-pipe-flow,.bp-v2-wire{filter:drop-shadow(0 0 5px #d8f5ff)}
 @media(prefers-reduced-motion:no-preference){.bp-v2-fans .bp-rotor{animation:bp-spin 10s linear infinite}.bp-v2-pipe-flow,.bp-v2-wire{animation:bp-flow 2.8s linear infinite}.bp-v2-air path{animation:bp-flow 3s linear infinite,bp-breathe 4s ease-in-out infinite}.bp-v2-air path:nth-child(2n){animation-delay:-1.5s}.bp-v2-gauge{animation:bp-breathe 5s ease-in-out infinite}}
 @media(prefers-reduced-motion:reduce){.bp-v2-fans .bp-rotor,.bp-v2-pipe-flow,.bp-v2-wire,.bp-v2-air path,.bp-v2-gauge{animation:none}}
+
+/* Softer card finish on inner pages only; homepage retains its own design. */
+body:not(.view-home) :is(.servicecard,.product-card,.project-client,.sector-card,.plan,.panel,.brand-directory,.service-contract-card,.purchase-help){
+  border-radius:18px;
+  border-color:#dce6f1;
+  box-shadow:0 4px 18px #173c6406,0 1px 3px #173c6404;
+}
+body:not(.view-home) .facts-scroll{border:1px solid #dce6f1;border-radius:18px;background:#fff}
+body:not(.view-home) .company-facts{margin:0}
+.view-projects .sector-grid{gap:24px;align-items:stretch}
+.view-projects .sector-card-wide{grid-column:1/-1}
+.view-projects .sector-card-wide ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:28px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  body:not(.view-home) :is(.product-card,.project-client,.sector-card){transition:border-color .2s,box-shadow .2s}
+  body:not(.view-home) :is(.servicecard,.product-card,.project-client,.sector-card):hover{border-color:#b5cde5;box-shadow:0 8px 24px #173c640a}
+}
+@media(max-width:900px){.view-projects .sector-card-wide ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  body:not(.view-home) :is(.servicecard,.product-card,.project-client,.sector-card,.plan,.panel,.brand-directory,.service-contract-card,.purchase-help){border-radius:15px}
+  .view-projects .sector-grid{gap:18px}
+  .view-projects .sector-card-wide ul{grid-template-columns:1fr}
+}
+
+/* Equipment brand logos */
+.logo-chips{gap:10px}
+.logo-chips li{display:inline-flex;align-items:center;gap:8px;border:1px solid #d7e3ee;border-radius:12px;background:#fff;padding:9px 13px;color:#244664;font:600 14px/1.3 Inter,Arial,sans-serif}
+.logo-chips img{width:40px;height:23px;object-fit:contain}
+@media(max-width:640px){.logo-chips li{font-size:13px;padding:8px 10px}.logo-chips img{width:32px;height:20px}}
+
+/* Project coverage */
+.view-projects .proof-map{gap:clamp(32px,5vw,80px);padding-block:clamp(48px,6vw,90px);align-items:center}
+.view-projects .proof-map h2{margin:14px 0 18px}
+.view-projects .proof-map p:not(.eyebrow){max-width:510px;line-height:1.7}
+.view-projects .coverage-index{columns:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;list-style:none;padding:0;margin:26px 0 0}
+.view-projects .coverage-index li{padding:10px 0;border-bottom:1px solid #dce6f0;font-size:15px;line-height:1.5;color:#284968}
+.view-projects .coverage-index li:first-child{grid-column:1/-1;color:#175b9e;font-weight:600}
+.view-projects .project-map{border-radius:18px;padding:clamp(16px,2vw,30px);background-color:#f1f7fc;background-image:var(--page-grid);background-size:56px 56px;border:1px solid #d7e5f1}
+.view-projects .map-legend{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:14px;font-size:13px}
+@media(max-width:700px){.view-projects .proof-map{gap:26px;padding-block:40px}.view-projects .coverage-index{gap:0 14px}.view-projects .project-map{border-radius:14px}}
+
+.view-projects .sector-card ul li{display:flex;align-items:center;gap:14px;min-height:58px}
+.view-projects .client-logo-img{width:66px;height:38px;object-fit:contain;flex:none}
+.view-projects .project-client .client-logo-img{width:100px;height:45px;margin-bottom:12px}
+
+.view-projects .client-logo-img{width:48px;height:26px}
+.view-projects .project-client .client-logo-img{width:72px;height:32px}
+.view-projects .project-client .shell-logo{width:38px;height:30px}

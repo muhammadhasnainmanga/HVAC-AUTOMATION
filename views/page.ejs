@@ -2,7 +2,7 @@
 <html lang="en-PK">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title><%= title %><%= view === "about" ? "" : " | Hashim Engineering" %></title>
+  <title><%= title %><%= ["about","services","projects"].includes(view) ? "" : " | Hashim Engineering" %></title>
   <meta name="description" content="<%= description %>">
   <meta property="og:title" content="<%= title %>"><meta property="og:description" content="<%= description %>">
   <meta property="og:type" content="website"><meta property="og:site_name" content="<%= company %>">
@@ -19,7 +19,7 @@
   <% if(view==="home"){ %><script type="application/ld+json"><%- JSON.stringify({"@context":"https://schema.org","@type":"FAQPage",mainEntity:[["Which HVAC company in Karachi provides commercial maintenance and chiller repair?","Hashim Engineering Associates is a Karachi-based HVAC engineering company, established in 1998, providing commercial and industrial HVAC maintenance, chiller repair, compressor services and annual maintenance contracts across Pakistan."],["What is an HVAC annual maintenance contract (AMC)?","An HVAC AMC is a yearly agreement for scheduled preventive maintenance, inspections, breakdown support and reporting. We customize the scope around your equipment, operating hours, visit frequency and support needs."],["Do you repair and maintain commercial chillers in Karachi?","Yes. We provide chiller installation support, commissioning, preventive maintenance, breakdown troubleshooting and cooling performance inspections for air-cooled and water-cooled chillers in Karachi and across Pakistan."],["Do you overhaul screw compressors in Pakistan?","Yes. Our Karachi workshop provides screw compressor dismantling, inspection, complete overhauls, repair, troubleshooting, replacement support and recommissioning."],["Can I book a single repair visit without a contract?","Yes. Tell us what has stopped working, the equipment type and your facility location. We will discuss the scope and costs before arranging a visit."],["How do I request a site assessment or quotation?","Send your organization, facility location, equipment types and count, and a description of your requirement through the contact form or WhatsApp. We will review the details and agree the next step."]].map(([name,text])=>({"@type":"Question",name,acceptedAnswer:{"@type":"Answer",text}}))}).replace(/</g,"\\u003c") %></script><% } %>
   <% } %>
   <% if(view==="services"){ %>
-  <script type="application/ld+json"><%- JSON.stringify({"@context":"https://schema.org","@type":"ItemList",itemListElement:services.map((s,i)=>({"@type":"ListItem",position:i+1,item:{"@type":"Service",name:s.title,description:s.summary,areaServed:"Pakistan",provider:{"@type":"HVACBusiness",name:company},...(site?{url:site+"/services#"+(s.slug==="maintenance-contracts"?"contracts":s.slug)}:{})}}))}).replace(/</g,"\\u003c") %></script>
+  <script type="application/ld+json"><%- JSON.stringify({"@context":"https://schema.org","@type":"ItemList",itemListElement:services.map((s,i)=>({"@type":"ListItem",position:i+1,item:{"@type":"Service",name:serviceNames[s.slug],description:s.slug==="compressors"?"Workshop inspection, repair, overhaul and recommissioning.":s.summary,areaServed:"Pakistan",provider:{"@type":"HVACBusiness",name:company},...(site?{url:site+"/services#"+(s.slug==="maintenance-contracts"?"contracts":s.slug)}:{})}}))}).replace(/</g,"\\u003c") %></script>
   <% } %>
   <script src="/assets/menu.js" defer></script>
 </head><body class="view-<%= view %>">
@@ -38,7 +38,7 @@
 <main id="main">
 <% if(view==="home"){ %><%- include("home") %><% } else { %>
 <% if(["services","products","projects","about"].includes(view)){ %>
-<%- include("inner-hero") %>
+<%- include(view==='products'?'inner-hero':'focused-hero') %>
 <% } else { %>
 <section class="pagehead"><div class="wrap">
   <a class="crumb" href="/">Home</a><span class="crumbsep"> / </span><span class="crumb"><%= ({products:"Products",services:"Services",contracts:"Maintenance contracts",detail:"Engineering services",projects:"Projects",equipment:"Equipment & brands",about:"Company profile",contact:"Inquiries",missing:"Page not found"})[view] %></span>
@@ -49,8 +49,9 @@
 <%- include(view==="detail" || view==="missing" ? view : "inner-"+view) %>
 <% } %>
 </main>
-<% if(view!=="home" && view!=="contact" && view!=="missing"){ %><section class="cta"><div class="wrap ctarow"><div><div class="eyebrow">Facility assessment</div><h2>Let’s discuss your cooling needs.</h2></div><a href="/contact" class="button">Schedule a visit <span aria-hidden="true">↗</span></a></div></section><% } %>
+<% if(view!=="home" && view!=="contact" && view!=="missing"){ %><section class="cta"><div class="wrap ctarow"><div><div class="eyebrow">Facility assessment</div><h2>Let’s discuss your facility.</h2></div><a href="/contact" class="button">Request a free site assessment <span aria-hidden="true">↗</span></a></div></section><% } %>
 <footer class="site-footer"><div class="wrap footer-panel"><div class="footer-links"><h3>Hashim Engineering Associates</h3><a href="/services">Services</a><a href="/products">Products</a><a href="/projects">Projects</a><a href="/about">About us</a></div><div class="footer-links"><h3>Let’s talk about your facility</h3><a href="/contact">Schedule a visit &rarr;</a><a href="/contact?visit=contract">Discuss a maintenance contract</a><p>Karachi, Sindh, Pakistan</p></div></div><div class="wrap footer-bottom"><span>&copy; <%= new Date().getFullYear() %> Hashim Engineering Associates. Cooling care since 1998.</span></div></footer>
 <% if(view!=="contact"){ %><div class="wa-widget" data-page="<%= view %>"><div class="wa-nudge" role="status"><button type="button" class="wa-nudge-close" aria-label="Dismiss">×</button><span></span></div><div class="wa-card" hidden><button type="button" class="wa-card-close" aria-label="Close">×</button><strong>Hashim Engineering Associates</strong><p>Assalamualaikum, hum aap ki facility ke HVAC maintenance, chiller repair ya AMC ke liye help kar sakte hain. Aap ko kya chahiye?</p><div class="wa-options"><a data-wa="repair">Repair / Breakdown</a><a data-wa="amc">AMC Proposal</a><a data-wa="parts">Compressor / Parts</a></div></div><button class="wa-fab" type="button" aria-label="Chat on WhatsApp"><span>◔</span></button></div><script src="/assets/whatsapp.js" defer></script><% } %>
+<% if(['about','services','projects'].includes(view)){ %><nav class="mobile-contact-bar" aria-label="Contact our team"><a href="tel:+923202953225">Call</a><a href="https://wa.me/923202953225" target="_blank" rel="noopener">WhatsApp</a><a href="/contact">Free assessment</a></nav><% } %>
 </body></html>
 
