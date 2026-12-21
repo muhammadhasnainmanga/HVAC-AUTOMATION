@@ -5,19 +5,12 @@ document.documentElement.classList.add("js");
 function closeMenu() {
   menu.setAttribute("aria-expanded","false");
   nav.classList.remove("open");
-  closeProducts();
 }
-const productMenu = document.querySelector(".nav-products");
-const productToggle = document.querySelector(".products-toggle");
-function closeProducts(){productMenu.classList.remove("is-open");productToggle.setAttribute("aria-expanded","false");}
-productToggle.addEventListener("click", () => {const open=productMenu.classList.toggle("is-open");productToggle.setAttribute("aria-expanded",String(open));});
-document.addEventListener("click", event => {if(!productMenu.contains(event.target)) closeProducts();});
 menu.addEventListener("click", () => {
   const open = nav.classList.toggle("open");
   menu.setAttribute("aria-expanded",String(open));
 });
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && productMenu.classList.contains("is-open")) {closeProducts();productToggle.focus();return;}
   if (event.key === "Escape" && nav.classList.contains("open")) {
     closeMenu();
     menu.focus();

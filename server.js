@@ -3,6 +3,7 @@ import { rateLimit } from "express-rate-limit";
 import { neon } from "@neondatabase/serverless";
 import { randomUUID } from "node:crypto";
 import path from "node:path";
+import { statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as content from "./content.js";
 import { pakistanPath } from "./pakistan-map-path.js";
@@ -42,13 +43,13 @@ for(const name of ['about','services','projects']) app.get('/'+name+'.md',(_req,
 });
 app.get('/llms.txt',(_req,res)=>res.type('text/plain').send('# Hashim Engineering Associates\n\nCommercial and industrial HVAC engineering in Pakistan.\n\n- [About](/about.md): Company identity, Karachi workshop and facts.\n- [Services](/services.md): Chiller repairs, compressor overhauls, AMC, installation and controls.\n- [Projects](/projects.md): Current contracts, past clients and work locations.\n- [Products](/products): Compressors, parts and refrigeration oils.\n'));
 pages["/products"] = ["Compressors, Spare Parts & Refrigeration Oils", "Explore compressor supply, spare parts and refrigeration oil brands from Hashim Engineering Associates.", "products"];
-app.get("/maintenance-contracts", (req,res)=>res.redirect(301,"/services#contracts"));
-app.get("/equipment", (req,res)=>res.redirect(301,"/products"));
-app.get("/services/:slug", (req,res,next)=>{
- const service=content.services.find(s=>s.slug===req.params.slug);
- if(service) return res.redirect(301,"/services#"+(service.slug==="maintenance-contracts"?"contracts":service.slug));
- next();
-});
+for (const service of content.services) {
+  pages[service.url] = [serviceNames[service.slug]+" in Pakistan | Hashim Engineering Associates",
+    service.slug==="compressors" ? "Karachi workshop screw compressor inspection, overhaul, repair and recommissioning." : service.summary,
+    "detail"];
+}
+app.get("/services/maintenance-contracts",(_req,res)=>res.redirect(301,"/maintenance-contracts"));
+app.get("/equipment", (_req,res)=>res.redirect(301,"/products"));
 app.use((req,res,next) => {
   res.set("X-Content-Type-Options","nosniff");
   res.set("Referrer-Policy","strict-origin-when-cross-origin");
@@ -66,11 +67,14 @@ function page(req,res,route,extra={}) {
   res.render("page", {...content,pakistanPath,innerPages,companyFacts,serviceNames,projectClients,clientLogos,title,description,view,route,site,service:content.services.find(s=>s.url===route),
     values:blank(), errors:[], sent:false, ...extra});
 }
-app.get("/robots.txt", (_req,res) => res.type("text/plain").send("User-agent: *\nAllow: /\n" + (site ? "Sitemap: "+site+"/sitemap.xml\n" : "")));
+app.get("/robots.txt", (_req,res) => res.type("text/plain").send(
+  ["User-agent: *","Allow: /","","User-agent: OAI-SearchBot","Allow: /","","User-agent: PerplexityBot","Allow: /","","User-agent: Claude-SearchBot","Allow: /","",...(site?["Sitemap: "+site+"/sitemap.xml",""]:[])].join("\n")));
 app.get("/sitemap.xml", (req,res) => {
   const origin = site || req.protocol+"://"+req.get("host");
   const escapeXml = value => value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-  res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+Object.keys(pages).map(url=>"<url><loc>"+escapeXml(origin+url)+"</loc></url>").join("")+"</urlset>");
+  const modified = statSync(path.join(root,"content.js")).mtime.toISOString().slice(0,10);
+  const urls = [...Object.keys(pages),"/about.md","/services.md","/projects.md"];
+  res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>"<url><loc>"+escapeXml(origin+url)+"</loc><lastmod>"+modified+"</lastmod></url>").join("")+"</urlset>");
 });
 for (const route of Object.keys(pages)) app.get(route,(req,res) => {
   const values = blank();
