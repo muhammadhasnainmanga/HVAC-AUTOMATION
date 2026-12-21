@@ -6,6 +6,7 @@ import path from "node:path";
 import { statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import * as content from "./content.js";
+import { detailFaqs } from "./detail-faqs.js";
 import { pakistanPath } from "./pakistan-map-path.js";
 import { innerPages, companyFacts, serviceNames, projectClients, clientLogos } from "./inner-content.js";
 
@@ -41,6 +42,14 @@ for(const name of ['about','services','projects']) app.get('/'+name+'.md',(_req,
  lines.push('Request a free site assessment: /contact','WhatsApp: https://wa.me/923202953225');
  res.type('text/markdown').send(lines.join('\n'));
 });
+for(const [slug,entries] of Object.entries(detailFaqs)){
+ const url=slug==="contact"?"/contact":slug==="maintenance-contracts"?"/maintenance-contracts":"/services/"+slug;
+ app.get(url+".md",(_req,res)=>{
+  const service=content.services.find(s=>s.slug===slug);
+  const title=service?serviceNames[slug]:"Contact Hashim Engineering Associates";
+  res.type("text/markdown").send(["# "+title,"",...(service?[service.summary,service.detail,""]:[]),...entries.flatMap(([q,a])=>["## "+q,a,""]),"Request a free site assessment: /contact"].join("\n"));
+ });
+}
 app.get('/llms.txt',(_req,res)=>res.type('text/plain').send('# Hashim Engineering Associates\n\nCommercial and industrial HVAC engineering in Pakistan.\n\n- [About](/about.md): Company identity, Karachi workshop and facts.\n- [Services](/services.md): Chiller repairs, compressor overhauls, AMC, installation and controls.\n- [Projects](/projects.md): Current contracts, past clients and work locations.\n- [Products](/products): Compressors, parts and refrigeration oils.\n'));
 pages["/products"] = ["Compressors, Spare Parts & Refrigeration Oils", "Explore compressor supply, spare parts and refrigeration oil brands from Hashim Engineering Associates.", "products"];
 for (const service of content.services) {
@@ -64,7 +73,7 @@ app.use(express.urlencoded({extended:false, limit:"16kb", parameterLimit:40}));
 const blank = () => ({requestId:randomUUID(),equipment:[]});
 function page(req,res,route,extra={}) {
   const [title,description,view] = pages[route] || ["Page not found", "Find your way back to our HVAC services.", "missing"];
-  res.render("page", {...content,pakistanPath,innerPages,companyFacts,serviceNames,projectClients,clientLogos,title,description,view,route,site,service:content.services.find(s=>s.url===route),
+  res.render("page", {...content,detailFaqs,pakistanPath,innerPages,companyFacts,serviceNames,projectClients,clientLogos,title,description,view,route,site,service:content.services.find(s=>s.url===route),
     values:blank(), errors:[], sent:false, ...extra});
 }
 app.get("/robots.txt", (_req,res) => res.type("text/plain").send(
@@ -73,7 +82,7 @@ app.get("/sitemap.xml", (req,res) => {
   const origin = site || req.protocol+"://"+req.get("host");
   const escapeXml = value => value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
   const modified = statSync(path.join(root,"content.js")).mtime.toISOString().slice(0,10);
-  const urls = [...Object.keys(pages),"/about.md","/services.md","/projects.md"];
+  const urls = [...Object.keys(pages),"/about.md","/services.md","/projects.md",...Object.keys(detailFaqs).map(slug=>(slug==="contact"?"/contact":slug==="maintenance-contracts"?"/maintenance-contracts":"/services/"+slug)+".md")];
   res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>"<url><loc>"+escapeXml(origin+url)+"</loc><lastmod>"+modified+"</lastmod></url>").join("")+"</urlset>");
 });
 for (const route of Object.keys(pages)) app.get(route,(req,res) => {
