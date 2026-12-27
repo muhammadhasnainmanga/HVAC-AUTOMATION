@@ -10,7 +10,7 @@ import { detailFaqs } from "./detail-faqs.js";
 import { pakistanPath } from "./pakistan-map-path.js";
 import { innerPages, companyFacts, serviceNames, projectClients, clientLogos } from "./inner-content.js";
 import { adminRouter } from "./admin.js";
-import { applyContent } from "./cms.js";
+import { getContent, refreshContent } from "./content-store.js";
 import * as cheerio from "cheerio";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -39,14 +39,12 @@ for(const [slug,entries] of Object.entries(detailFaqs)){
  const url=slug==="contact"?"/contact":slug==="maintenance-contracts"?"/maintenance-contracts":"/services/"+slug;
  app.get(url+".md",(_req,res)=>markdownPage(url,res));
 }
-app.get('/llms.txt',(_req,res)=>res.type('text/plain').send('# Hashim Engineering Associates\n\nCommercial and industrial HVAC engineering in Pakistan.\n\n- [About](/about.md): Company identity, Karachi workshop and facts.\n- [Services](/services.md): Chiller repairs, compressor overhauls, AMC, installation and controls.\n- [Projects](/projects.md): Current contracts, past clients and work locations.\n- [Products](/products): Compressors, parts and refrigeration oils.\n'));
+app.get('/llms.txt',(_req,res)=>{
+  const services=getContent().services.filter(s=>s.is_active);
+  res.type('text/plain').send('# Hashim Engineering Associates\n\nCommercial and industrial HVAC engineering in Pakistan.\n\n- [About](/about.md): Company identity and facts.\n- [Services](/services.md): HVAC services.\n- [Projects](/projects.md): Client experience.\n'+services.map(s=>'- ['+s.title+'](/services/'+s.slug+'): '+s.summary).join('\n'));
+});
 pages["/products"] = ["Compressors, Spare Parts & Refrigeration Oils", "Explore compressor supply, spare parts and refrigeration oil brands from Hashim Engineering Associates.", "products"];
-for (const service of content.services) {
-  pages[service.url] = [serviceNames[service.slug]+" in Pakistan | Hashim Engineering Associates",
-    service.slug==="compressors" ? "Karachi workshop screw compressor inspection, overhaul, repair and recommissioning." : service.summary,
-    "detail"];
-}
-app.get("/services/maintenance-contracts",(_req,res)=>res.redirect(301,"/maintenance-contracts"));
+app.get("/maintenance-contracts",(_req,res)=>res.redirect(301,"/services/maintenance-contracts"));
 app.get("/equipment", (_req,res)=>res.redirect(301,"/products"));
 app.use((req,res,next) => {
   res.set("X-Content-Type-Options","nosniff");
@@ -54,6 +52,7 @@ app.use((req,res,next) => {
   next();
 });
 app.use("/assets", express.static(path.join(root, "public")));
+app.use("/uploads", express.static(path.join(root, "public", "uploads")));
 for (const font of ["barlow", "barlow-condensed", "ibm-plex-mono", "instrument-sans", "archivo", "inter"]) {
   app.use("/fonts/" + font, express.static(path.join(root, "node_modules/@fontsource", font, "files")));
 }
@@ -62,18 +61,26 @@ app.use("/vendor/lenis", express.static(path.join(root, "node_modules/lenis/dist
 app.use(express.urlencoded({extended:false, limit:"16kb", parameterLimit:40}));
 const blank = () => ({requestId:randomUUID(),equipment:[]});
 function pageLocals(route,extra={}) {
-  const [title,description,view] = pages[route] || ["Page not found", "Find your way back to our HVAC services.", "missing"];
-  return {...content,detailFaqs,pakistanPath,innerPages,companyFacts,serviceNames,projectClients,clientLogos,title,description,view,route,site,service:content.services.find(s=>s.url===route),values:blank(),errors:[],sent:false,...extra};
+  const data=getContent();
+  const services=data.services.filter(s=>s.is_active).map(s=>({...s,icon:({chillers:'snowflake',compressors:'cog',mechanical:'fan',controls:'circuit-board',mep:'wrench','maintenance-contracts':'clipboard-check'})[s.slug]||'wrench',url:'/services/'+s.slug}));
+  const service=services.find(s=>s.url===route);
+  const [title,description,view]=service?[(serviceNames[service.slug]||service.title)+' in Pakistan | Hashim Engineering Associates',service.summary,'detail']:pages[route]||["Page not found", "Find your way back to our HVAC services.", "missing"];
+  const projects=data.projects.filter(p=>p.is_active);
+  const projectClients=Object.fromEntries([...new Set(projects.filter(p=>!p.is_current_contract).map(p=>p.category))].map(c=>[c,projects.filter(p=>!p.is_current_contract&&p.category===c).map(p=>p.name)]));
+  return {...content,services,detailFaqs,pakistanPath,innerPages,companyFacts:data.facts.filter(f=>f.is_active).map(f=>[f.label,f.value]),
+    serviceNames:{...serviceNames,...Object.fromEntries(services.map(s=>[s.slug,s.title]))},projectClients,clientLogos,
+    projects,photos:data.photos.filter(p=>p.is_active),testimonials:data.testimonials.filter(t=>t.is_active),storyParagraphs:data.story.split(/\n\s*\n/).filter(Boolean),
+    facts:data.facts.filter(f=>f.is_active),settings:data.settings,phone:data.settings.contact_number,
+    title,description,view,route,site,service,values:blank(),errors:[],sent:false,...extra};
 }
 function renderBaseline(route) {
   return new Promise((resolve,reject)=>app.render('page',pageLocals(route),(err,html)=>err?reject(err):resolve(html)));
 }
 async function markdownPage(route,res) {
   try {
+    if(route==='/maintenance-contracts') route='/services/maintenance-contracts';
+    if(route.startsWith('/services/')&&!getContent().services.some(s=>s.is_active&&'/services/'+s.slug===route)) return res.sendStatus(404);
     let html=await renderBaseline(route);
-    if(db) {
-      try {html=applyContent(html,await db`SELECT key,type,value FROM site_content WHERE page=${route} OR page='global'`);} catch(error) {console.error('Markdown content lookup failed',error.message);}
-    }
     const $=cheerio.load(html);
     const lines=['# '+$('main h1').first().text().replace(/\s+/g,' ').trim(),''];
     $('main h1,main h2,main h3,main p,main li,main summary,.faqs summary,.faqs details p').each((_,element)=>{
@@ -88,35 +95,17 @@ async function markdownPage(route,res) {
   } catch(error) {console.error('Markdown rendering failed',error);res.sendStatus(500);}
 }
 function page(req,res,route,extra={}) {
-  res.render('page',pageLocals(route,extra),async(err,html)=>{
-    if(err) return res.status(500).send('Page rendering failed.');
-    if(!db||!route) return res.send(html);
-    try {
-      const contentPage=extra.sent?'global':route;
-      const rows=await db`SELECT key,type,value FROM site_content WHERE page=${contentPage} OR page='global'`;
-      res.send(applyContent(html,rows));
-    } catch(error) {
-      console.error('Content lookup failed',error.message);
-      res.send(html);
-    }
-  });
+  res.render('page',pageLocals(route,extra));
 }
-app.get('/cms/media/:id',async(req,res)=>{
-  if(!db||!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.sendStatus(404);
-  try {const rows=await db`SELECT mime_type,encode(data,'base64') AS image_base64 FROM site_assets WHERE id=${req.params.id} LIMIT 1`;
-    if(!rows[0]) return res.sendStatus(404);
-    res.set('Content-Type',rows[0].mime_type).set('Cache-Control','public, max-age=86400').send(Buffer.from(rows[0].image_base64,'base64'));
-  } catch {res.sendStatus(404);}
-});
 app.use('/admin',adminRouter({db,renderBaseline}));
 app.get("/robots.txt", (_req,res) => res.type("text/plain").send(
   ["User-agent: *","Allow: /","Disallow: /admin","","User-agent: OAI-SearchBot","Allow: /","Disallow: /admin","","User-agent: PerplexityBot","Allow: /","Disallow: /admin","","User-agent: Claude-SearchBot","Allow: /","Disallow: /admin","",...(site?["Sitemap: "+site+"/sitemap.xml",""]:[])].join("\n")));
 app.get("/sitemap.xml", async(req,res) => {
   const origin = site || req.protocol+"://"+req.get("host");
   const escapeXml = value => value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-  let modified = statSync(path.join(root,"content.js")).mtime.toISOString().slice(0,10);
-  if(db) {try {const [row]=await db`SELECT max(updated_at) AS changed_at FROM site_content`;if(row?.changed_at){const edited=new Date(row.changed_at).toISOString().slice(0,10);if(edited>modified) modified=edited;}} catch {}}
-  const urls = [...Object.keys(pages),"/about.md","/services.md","/projects.md",...Object.keys(detailFaqs).map(slug=>(slug==="contact"?"/contact":slug==="maintenance-contracts"?"/maintenance-contracts":"/services/"+slug)+".md")];
+  const modified=[statSync(path.join(root,"content.js")).mtime.toISOString().slice(0,10),
+    ...getContent().services.map(s=>s.updated_at?new Date(s.updated_at).toISOString().slice(0,10):'')].sort().at(-1);
+  const urls=[...Object.keys(pages),...getContent().services.filter(s=>s.is_active).map(s=>'/services/'+s.slug),"/about.md","/services.md","/projects.md",...Object.keys(detailFaqs).filter(s=>s==='contact').map(()=>'/contact.md')];
   res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>"<url><loc>"+escapeXml(origin+url)+"</loc><lastmod>"+modified+"</lastmod></url>").join("")+"</urlset>");
 });
 for (const route of Object.keys(pages)) app.get(route,(req,res) => {
@@ -124,8 +113,18 @@ for (const route of Object.keys(pages)) app.get(route,(req,res) => {
   values.plan = content.plans.includes(req.query.plan) ? req.query.plan : "";
   values.requirements = req.query.visit === "repair" ? "I would like a one-time repair visit. " : req.query.visit === "contract" ? "I would like to discuss a maintenance contract. " : "";
   if (["Compressors", "Compressor spare parts", "Refrigeration oils"].includes(req.query.supply)) values.requirements = "I would like to inquire about " + req.query.supply.toLowerCase() + ". ";
-  values.topic = content.services.some(s=>s.title===req.query.topic) ? req.query.topic : "";
+  values.topic = getContent().services.some(s=>s.is_active&&s.title===req.query.topic) ? req.query.topic : "";
   page(req,res,route,{values});
+});
+app.get('/services/:slug',(req,res)=>{
+  const slug=req.params.slug;
+  if(slug.endsWith('.md')) {
+    const base=slug.slice(0,-3);
+    if(!getContent().services.some(s=>s.is_active&&s.slug===base)) return res.sendStatus(404);
+    return markdownPage('/services/'+base,res);
+  }
+  if(!getContent().services.some(s=>s.is_active&&s.slug===slug)) return page(req,res.status(404),"");
+  return page(req,res,'/services/'+slug);
 });
 app.get("/contact/received",(req,res)=>{ res.set("X-Robots-Tag","noindex"); page(req,res,"/contact",{sent:true}); });
 const limiter = rateLimit({windowMs:15*60*1000, limit:20, standardHeaders:"draft-7", legacyHeaders:false,
@@ -160,5 +159,6 @@ app.post("/contact",limiter,async(req,res)=>{
   }
 });
 app.use((req,res)=>page(req,res.status(404),""));
+await refreshContent(db);
 app.listen(Number(process.env.PORT||3000),()=>console.log("Hashim Engineering site listening on port",process.env.PORT||3000));
 

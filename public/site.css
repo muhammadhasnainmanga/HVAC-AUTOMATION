@@ -1003,3 +1003,27 @@ body:not(.admin-body):not(.admin-login-body) :is(.button,.nav-contact,.wa-fab):a
 /* Keep the hero background flush with the top edge behind the floating nav. */
 body:not(.admin-body):not(.admin-login-body){display:flow-root}
 body:not(.admin-body):not(.admin-login-body)>.header{margin-top:0}
+.site-announcement{padding:8px 20px;background:#173e70;color:#fff;text-align:center;font-size:14px;line-height:1.45}
+
+/* Home header and hero — sample polish */
+.view-home .header{
+  border-color:rgba(255,255,255,.78);
+  box-shadow:0 6px 20px rgba(15,53,96,.14)
+}
+.view-home .header .navrow{padding-inline:clamp(16px,3.1vw,44px)}
+.view-home .header #nav>a:not(.button){border-radius:8px}
+.view-home .header .nav-contact{white-space:nowrap}
+.view-home .businesshero{
+  background-image:radial-gradient(ellipse at 78% 18%,rgba(106,161,203,.18),transparent 52%),
+    linear-gradient(112deg in oklch,#153b69 0%,#20558b 28%,#2867a6 55%,#20558b 78%,#194878 100%)
+}
+.view-home .hero-copy h1{line-height:1.08;letter-spacing:-.02em}
+.view-home .hero-actions .button{gap:clamp(16px,2.5vw,36px);white-space:nowrap}
+.view-home .hero-copy small{line-height:1.55}
+.view-home .hero-stats{border-top-color:rgba(223,232,241,.3)}
+.view-home .hero-stats strong{font-variant-numeric:tabular-nums}
+.view-home main{overflow-x:clip}
+@media(max-width:640px){
+  .view-home .header .navrow{padding-inline:8px}
+  .view-home .hero-actions .button{gap:12px}
+}

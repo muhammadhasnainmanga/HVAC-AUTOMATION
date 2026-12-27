@@ -1,7 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title><%= title %> | Hashim Admin</title><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/admin.css"></head>
 <body class="admin-body"><div class="admin-layout"><aside class="admin-sidebar">
 <a class="admin-brand" href="/admin"><img src="/assets/mark.svg" alt=""><span><strong>HASHIM</strong><small>ADMIN CONTROL</small></span></a>
-<nav aria-label="Admin navigation"><a href="/admin" class="<%= active==='dashboard'?'active':'' %>">Dashboard</a><a href="/admin/content" class="<%= active==='content'?'active':'' %>">Page content</a><a href="/admin/inquiries" class="<%= active==='inquiries'?'active':'' %>">Form responses</a><a href="/admin/site-settings" class="<%= active==='site-settings'?'active':'' %>">Contact settings</a><a href="/admin/settings" class="<%= active==='settings'?'active':'' %>">Password</a></nav>
-<div class="admin-pages"><span>EDIT A PAGE</span><% for(const [url,label] of pages){ %><a href="/admin/content?page=<%= encodeURIComponent(url) %>" class="<%= active==='content'&&route===url?'active':'' %>"><%= label %></a><% } %></div>
+<nav aria-label="Admin navigation">
+<% for(const [url,label,key] of [['/admin','Dashboard','dashboard'],['/admin/inquiries','Inquiries','inquiries'],['/admin/manage/projects','Projects','projects'],['/admin/manage/services','Services','services'],['/admin/manage/about','About','about'],['/admin/manage/facts','Company facts','facts'],['/admin/manage/photos','Photos','photos'],['/admin/manage/testimonials','Testimonials','testimonials'],['/admin/site-settings','Settings','site-settings'],['/admin/settings','Password','settings']] ){ %>
+<a href="<%= url %>" class="<%= active===key?'active':'' %>"><%= label %></a><% } %>
+</nav>
 <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= admin.csrf_token %>"><button class="admin-logout" type="submit">Sign out</button></form>
 </aside><div class="admin-main"><header class="admin-top"><span>Hashim Engineering Associates</span><span>Signed in as <strong><%= admin.username %></strong></span></header><main class="admin-content"><script type="module" src="/assets/smooth-scroll.js"></script>

@@ -28,3 +28,75 @@ body.admin-body,body.admin-login-body{margin:0;background:#f5f8fa;color:var(--ad
 .admin-body select{padding-right:42px}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.admin-page-grid a{transition:transform .2s ease,box-shadow .2s ease}.admin-page-grid a:hover{transform:translateY(-3px);box-shadow:0 9px 22px rgba(23,62,112,.1)}}
 @media(prefers-reduced-motion:reduce){.admin-sidebar nav a,.admin-pages a{transition:none}}
+
+/* Projects list and edit form — sample polish */
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap,
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add{
+  border-color:rgba(40,102,166,.16);border-radius:12px;
+  box-shadow:0 4px 14px rgba(23,62,112,.05)
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap :is(th,td){
+  padding:10px 16px;vertical-align:middle;font-variant-numeric:tabular-nums
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap th{
+  background:#f5f8fc;color:#63758c
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap tbody tr:hover{
+  background:#f5f8fc
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td:first-child img{
+  display:inline-block;vertical-align:middle;object-fit:contain;
+  width:56px;height:40px;margin-right:12px;border-radius:6px
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td:last-child{
+  white-space:nowrap
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td:last-child form{
+  display:inline-flex;vertical-align:middle
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td:last-child :is(a,button){
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:8px 12px;border:0;border-radius:8px;background:transparent;
+  color:#2866a6;font:600 14px Inter,Arial,sans-serif
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td:last-child :is(a,button):hover{
+  background:rgba(40,102,166,.08)
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add form{
+  max-width:640px
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add label:has(input[type=checkbox]){
+  display:flex;align-items:center;gap:8px;min-height:44px
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add input[type=checkbox]{
+  display:inline-block;width:18px;height:18px;min-height:0;margin:0;padding:0;
+  accent-color:#2866a6;flex:none
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add :is(input:not([type=checkbox]):not([type=hidden]),select,textarea){
+  border-radius:8px
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add button{
+  min-height:44px;white-space:nowrap
+}
+.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add a{
+  color:#2866a6;display:inline-flex;align-items:center;min-height:44px
+}
+@media(max-width:640px){
+  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap{
+    overflow:visible
+  }
+  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap :is(table,tbody){
+    display:block;width:100%
+  }
+  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap thead{
+    display:none
+  }
+  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap tr{
+    display:grid;grid-template-columns:minmax(0,1fr);padding:8px 12px;
+    border-bottom:1px solid rgba(40,102,166,.16)
+  }
+  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td{
+    display:block;border:0;padding:4px 0;overflow-wrap:anywhere
+  }
+  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add{padding:16px}
+}

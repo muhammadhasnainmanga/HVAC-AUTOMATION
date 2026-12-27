@@ -4,7 +4,8 @@ import { promisify } from 'node:util';
 import multer from 'multer';
 import sharp from 'sharp';
 import { rateLimit } from 'express-rate-limit';
-import { inspectHtml, newBlockKey } from './cms.js';
+import { mountContentAdmin } from './admin-content-store.js';
+import { getContent } from './content-store.js';
 
 const scrypt=promisify(scryptCallback);
 const hour=60*60*1000;
@@ -56,88 +57,9 @@ export function adminRouter({db,renderBaseline}){
   router.post('/logout',async(req,res,next)=>{try{await db`DELETE FROM admin_sessions WHERE token_hash=${hash(req.sessionToken)}`;res.set('Set-Cookie',`hea_admin=; HttpOnly; SameSite=Strict; Path=/admin; Max-Age=0${secure(req)?'; Secure':''}`);res.redirect(303,'/admin/login');}catch(err){next(err);}});
   router.get('/',async(req,res,next)=>{try{
     const [[counts],recent]=await Promise.all([db`SELECT count(*)::int AS total,count(*) FILTER (WHERE created_at>=now()-interval '30 days')::int AS recent FROM hvac_inquiries`,db`SELECT request_id,organization,contact_person,service,created_at FROM hvac_inquiries ORDER BY created_at DESC LIMIT 8`]);
-    const [edits]=await db`SELECT count(*)::int AS total FROM site_content`;
-    layout(res,'admin-dashboard',{admin:req.admin,counts,recent,edits:edits.total});
+    layout(res,'admin-dashboard',{admin:req.admin,counts,recent,edits:getContent().projects.length+getContent().services.length});
   }catch(err){next(err);}});
-  router.get('/content',async(req,res,next)=>{try{
-    const route=allowed.has(req.query.page)?req.query.page:'/';
-    const baseline=await renderBaseline(route);
-    const {fields,sections}=inspectHtml(baseline);
-    const rows=await db`SELECT page,key,type,value FROM site_content WHERE page=${route} OR page='global'`;
-    const edits=new Map(rows.map(row=>[row.key,row]));
-    const extra=rows.filter(row=>row.key.startsWith('add:')&&row.page!== 'global').map(row=>({key:row.key,...JSON.parse(row.value)}));
-    const sectionNames=new Map(sections.map(section=>[section.key,section.label]));
-    layout(res,'admin-content',{admin:req.admin,route,fields:fields.map(field=>({...field,current:edits.get(field.key)?.value??field.value,sectionLabel:field.scope==='global'?'Shared on every page':sectionNames.get(field.section)||'Page introduction'})),sections,extra,notice:req.query.saved?'Saved. Reload the public page to see the change.':''});
-  }catch(err){next(err);}});
-  router.post('/content',async(req,res,next)=>{try{
-    const route=String(req.body.page||'');
-    if(!allowed.has(route)) return res.status(400).send('Unknown page');
-    const {fields}=inspectHtml(await renderBaseline(route));
-    const field=fields.find(item=>item.key===req.body.key);
-    if(!field||!['text','attribute'].includes(field.type)) return res.status(400).send('Unknown text field');
-    const value=String(req.body.value??'').slice(0,3000);
-    const page=field.scope==='global'?'global':route;
-    await db`INSERT INTO site_content(page,key,type,value,updated_by) VALUES(${page},${field.key},${field.type},${value},${req.admin.user_id}) ON CONFLICT(page,key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=now()`;
-    res.redirect(303,'/admin/content?page='+encodeURIComponent(route)+'&saved=1');
-  }catch(err){next(err);}});
-  router.post('/image',async(req,res,next)=>{try{
-    const route=String(req.body.page||'');
-    if(!allowed.has(route)) return res.status(400).send('Unknown page');
-    const {fields}=inspectHtml(await renderBaseline(route));
-    const field=fields.find(item=>item.key===req.body.key);
-    if(!field||field.type!=='image'||!req.file) return res.status(400).send('Select an image field and file');
-    const image=sharp(req.file.buffer,{limitInputPixels:20_000_000});
-    const metadata=await image.metadata();
-    if(!['jpeg','png','webp','avif'].includes(metadata.format)) return res.status(415).send('Use PNG, JPG, WebP or AVIF.');
-    const data=await image.rotate().resize({width:1800,height:1800,fit:'inside',withoutEnlargement:true}).webp({quality:85}).toBuffer();
-    const assetId=randomUUID();
-    await db`INSERT INTO site_assets(id,mime_type,data,uploaded_by) VALUES(${assetId},'image/webp',decode(${data.toString('base64')},'base64'),${req.admin.user_id})`;
-    await db`INSERT INTO site_content(page,key,type,value,updated_by) VALUES(${field.scope==='global'?'global':route},${field.key},'image',${assetId},${req.admin.user_id}) ON CONFLICT(page,key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=now()`;
-    res.redirect(303,'/admin/content?page='+encodeURIComponent(route)+'&saved=1');
-  }catch(err){next(err);}});
-  router.post('/add-image',async(req,res,next)=>{try{
-    const route=String(req.body.page||''),section=String(req.body.section||'');
-    if(!allowed.has(route)||!req.file) return res.status(400).send('Select a page and image');
-    const {sections}=inspectHtml(await renderBaseline(route));
-    if(!sections.some(item=>item.key===section)) return res.status(400).send('Unknown section');
-    const image=sharp(req.file.buffer,{limitInputPixels:20_000_000});
-    const metadata=await image.metadata();
-    if(!['jpeg','png','webp','avif'].includes(metadata.format)) return res.status(415).send('Use PNG, JPG, WebP or AVIF.');
-    const data=await image.rotate().resize({width:1800,height:1800,fit:'inside',withoutEnlargement:true}).webp({quality:85}).toBuffer();
-    const id=randomUUID();
-    await db`INSERT INTO site_assets(id,mime_type,data,uploaded_by) VALUES(${id},'image/webp',decode(${data.toString('base64')},'base64'),${req.admin.user_id})`;
-    const value=JSON.stringify({type:'image',section,asset:id,alt:String(req.body.alt||'').slice(0,180)});
-    await db`INSERT INTO site_content(page,key,type,value,updated_by) VALUES(${route},${newBlockKey()},'block',${value},${req.admin.user_id})`;
-    res.redirect(303,'/admin/content?page='+encodeURIComponent(route)+'&saved=1');
-  }catch(err){next(err);}});
-  router.post('/add',async(req,res,next)=>{try{
-    const route=String(req.body.page||''),type=String(req.body.type||''),section=String(req.body.section||'');
-    if(!allowed.has(route)||!['text','image'].includes(type)) return res.status(400).send('Invalid block');
-    const {sections}=inspectHtml(await renderBaseline(route));
-    if(!sections.some(item=>item.key===section)) return res.status(400).send('Unknown section');
-    const value=JSON.stringify({type,section,text:String(req.body.text||'').slice(0,3000),asset:String(req.body.asset||''),alt:String(req.body.alt||'').slice(0,180)});
-    await db`INSERT INTO site_content(page,key,type,value,updated_by) VALUES(${route},${newBlockKey()},'block',${value},${req.admin.user_id})`;
-    res.redirect(303,'/admin/content?page='+encodeURIComponent(route)+'&saved=1');
-  }catch(err){next(err);}});
-  router.post('/remove',async(req,res,next)=>{try{
-    const route=String(req.body.page||''),key=String(req.body.key||'');
-    if(!allowed.has(route)) return res.status(400).send('Unknown page');
-    await db`DELETE FROM site_content WHERE page=${route} AND key=${key} AND key LIKE 'add:%'`;
-    res.redirect(303,'/admin/content?page='+encodeURIComponent(route)+'&saved=1');
-  }catch(err){next(err);}});
-  router.post('/field-action',async(req,res,next)=>{try{
-    const route=String(req.body.page||''),key=String(req.body.key||''),action=String(req.body.action||'');
-    if(!allowed.has(route)) return res.status(400).send('Unknown page');
-    const {fields}=inspectHtml(await renderBaseline(route));
-    const field=fields.find(item=>item.key===key);
-    if(!field||!['reset','hide'].includes(action)) return res.status(400).send('Unknown field action');
-    const page=field.scope==='global'?'global':route;
-    if(action==='hide') {
-      if(field.type!=='image') return res.status(400).send('Only images can be hidden');
-      await db`INSERT INTO site_content(page,key,type,value,updated_by) VALUES(${page},${key},'image','hide',${req.admin.user_id}) ON CONFLICT(page,key) DO UPDATE SET value='hide',updated_by=excluded.updated_by,updated_at=now()`;
-    } else await db`DELETE FROM site_content WHERE page=${page} AND key=${key}`;
-    res.redirect(303,'/admin/content?page='+encodeURIComponent(route)+'&saved=1');
-  }catch(err){next(err);}});
+  mountContentAdmin(router,{db,layout});
   router.get('/inquiries',async(req,res,next)=>{try{
     const requested=Number(req.query.page);
     const page=Number.isSafeInteger(requested)&&requested>0?requested:1;
@@ -147,7 +69,7 @@ export function adminRouter({db,renderBaseline}){
   }catch(err){next(err);}});
   router.post('/inquiries/:id',async(req,res,next)=>{try{
     const id=String(req.params.id||'');if(!/^[0-9a-f-]{36}$/i.test(id)) return res.status(400).send('Invalid inquiry');
-    const status=['new','contacted','in progress','closed'].includes(req.body.status)?req.body.status:'new';
+    const status=['new','contacted','visit scheduled','quoted','won','lost'].includes(req.body.status)?req.body.status:'new';
     const note=String(req.body.note||'').slice(0,3000);
     await db`INSERT INTO admin_inquiry_state(request_id,status,note,updated_by) VALUES(${id},${status},${note},${req.admin.user_id}) ON CONFLICT(request_id) DO UPDATE SET status=excluded.status,note=excluded.note,updated_by=excluded.updated_by,updated_at=now()`;
     const requested=Number(req.body.page);
@@ -155,17 +77,6 @@ export function adminRouter({db,renderBaseline}){
     res.redirect(303,'/admin/inquiries?page='+page);
   }catch(err){next(err);}});
   router.get('/settings',(req,res)=>layout(res,'admin-settings',{admin:req.admin,error:'',notice:req.query.changed?'Password updated.':'',route:''}));
-  router.get('/site-settings',async(req,res,next)=>{try{
-    const [row]=await db`SELECT value FROM site_content WHERE page='global' AND key='setting:phone'`;
-    layout(res,'admin-site-settings',{admin:req.admin,route:'',phone:row?.value||'923202953225',notice:req.query.saved?'Contact number updated.':''});
-  }catch(err){next(err);}});
-  router.post('/site-settings',async(req,res,next)=>{try{
-    let phone=String(req.body.phone||'').replace(/[^0-9]/g,'');
-    if(phone.startsWith('0')) phone='92'+phone.slice(1);
-    if(!/^92[0-9]{10}$/.test(phone)) return res.status(400).send('Enter a valid Pakistani business number.');
-    await db`INSERT INTO site_content(page,key,type,value,updated_by) VALUES('global','setting:phone','text',${phone},${req.admin.user_id}) ON CONFLICT(page,key) DO UPDATE SET value=excluded.value,updated_by=excluded.updated_by,updated_at=now()`;
-    res.redirect(303,'/admin/site-settings?saved=1');
-  }catch(err){next(err);}});
   router.post('/settings',async(req,res,next)=>{try{
     const current=String(req.body.current||''),replacement=String(req.body.password||'');
     const [row]=await db`SELECT password_hash FROM admin_users WHERE id=${req.admin.user_id}`;

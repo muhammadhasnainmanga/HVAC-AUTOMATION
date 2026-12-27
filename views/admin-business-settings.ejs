@@ -1,0 +1,10 @@
+<%- include('admin-shell-head',{title:'Settings',active:'site-settings',route:''}) %>
+<p class="admin-eyebrow">SITE SETTINGS</p><h1>Contact and announcement</h1>
+<% if(notice){ %><p class="admin-success" role="status"><%= notice %></p><% } %>
+<section class="admin-add"><form method="post" action="/admin/site-settings">
+<input type="hidden" name="_csrf" value="<%= admin.csrf_token %>">
+<label>Business phone and WhatsApp number<input name="phone" value="<%= settings.contact_number %>" required></label>
+<label>Announcement text<input name="announcement_text" maxlength="240" value="<%= settings.announcement_text %>"></label>
+<label><input type="checkbox" name="announcement_enabled" <%= settings.announcement_enabled==='true'?'checked':'' %>> Show announcement above header</label>
+<button type="submit">Save settings</button></form></section>
+<%- include('admin-shell-foot') %>
