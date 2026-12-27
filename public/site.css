@@ -265,7 +265,7 @@ body{color:var(--ink);background:#fcfdff}
 .footer-links a{margin:6px 0}.footer-links p{margin-top:10px}
 .footer-bottom{justify-content:center;text-align:center;color:#78899a;padding-top:18px;font-size:12px}
 @media(prefers-reduced-motion:no-preference){
-  html{scroll-behavior:smooth}
+  html:not(.lenis){scroll-behavior:smooth}
   .reveal-ready{transition:opacity .6s ease var(--reveal-delay,0ms),transform .6s cubic-bezier(.2,.7,.3,1) var(--reveal-delay,0ms)}
   .button span,.footer-links a,.textlink{transition:transform .2s ease,color .2s ease}
   .button:hover span{transform:translateX(3px)}
@@ -624,7 +624,7 @@ body{font-size:17px;line-height:1.65}
 /* Page entrance for text only. */
 @keyframes text-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:no-preference){
-  main :is(h1,h2,h3,p,.hero-actions){animation:text-rise .65s cubic-bezier(.2,.7,.25,1) both}
+  main :is(h1,h2){animation:text-rise .5s cubic-bezier(.2,.7,.25,1) both}
   main h1{animation-delay:.08s}
 }
 /* Focused company, service and proof pages. */
@@ -743,3 +743,263 @@ body:not(.view-home) .company-facts{margin:0}
 
 .view-about .company-story{padding-bottom:40px}
 .view-about .company-story + .section{padding-top:20px}
+
+/* Calm surfaces and a restrained blue palette across the site. */
+:root{--brand:#2866a6;--brand-dark:#173e70;--orange:var(--brand);--bright:#c7dff2;--navy:#173e70;--ink:#20384e;--muted:#61758a;--line:#dce6ed;--wash:#f5f8fa;--hero-background:radial-gradient(ellipse at 78% 18%,rgba(106,161,203,.28),transparent 52%),linear-gradient(112deg,#153b69 0%,#2867a6 55%,#194878 100%)}
+body{background-color:#f8fafc;background-image:radial-gradient(ellipse at 12% 4%,#e7f0f8,transparent 43%),radial-gradient(ellipse at 87% 57%,#edf4f9,transparent 48%);background-size:100% 100%;background-attachment:scroll}
+.businesshero,.inner-hero,.pagehead{background-color:#173e70;background-image:var(--hero-background)}
+.businesshero:before,.inner-hero:before,.pagehead:before{background-image:none}
+.product-directory,.sector-section,.capability-section,.tinted,.questions,#contracts,#contracts .tinted,#contracts .questions,.site-footer{background-color:#f5f8fa;background-image:linear-gradient(180deg,#f7f9fb,#f1f5f8);background-size:auto;background-attachment:scroll}
+.story-collage.coverage-map,.view-projects .project-map{background-image:none}
+.view-projects .project-map{background-color:#f1f6fa}
+.package.featured{background:linear-gradient(135deg,#3072b1,#1d507f)}
+.view-services .amc-scope{border-top-color:#3072b1;background:#f0f6fb}
+.view-projects .contract-status i{background:#3072b1}
+.mobile-contact-bar a:last-child{background:#2866a6}
+
+/* The FAQ's white surface ends before the footer. */
+.site-footer,.view-home .site-footer,:is(.view-about,.view-services,.view-projects) .site-footer{
+  background-color:#f5f8fa;
+  background-image:linear-gradient(180deg,#f5f8fa,#eef4f8);
+}
+
+/* A small moving highlight on CTA arrows. */
+.button > span,.textlink > span{
+  background-image:linear-gradient(100deg,#245b8e 15%,#82b2da 42%,#245b8e 70%);
+  background-size:240% 100%;
+  background-position:100% 50%;
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.businesshero .button > span,.inner-hero .button > span{
+  background-image:linear-gradient(100deg,#2b689e 15%,#a8d5f2 45%,#2b689e 72%);
+}
+@media(prefers-reduced-motion:no-preference){
+  .button > span,.textlink > span{animation:arrow-sheen 4.5s ease-in-out infinite}
+  @keyframes arrow-sheen{0%,18%{background-position:100% 50%}58%,100%{background-position:0% 50%}}
+}
+
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .cursor-light{position:fixed;top:0;left:0;width:300px;height:300px;border-radius:50%;background:rgba(53,118,180,.075);filter:blur(68px);pointer-events:none;z-index:8;opacity:0;transform:translate3d(-400px,-400px,0);transition:transform .16s ease-out,opacity .3s ease-out,background .3s ease-out}
+  .cursor-light.is-visible{opacity:1}
+  .cursor-light.is-hero{background:rgba(169,211,244,.13)}
+}
+
+/* Service card identifiers */
+.view-services .service-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px}
+.view-services .service-icon{display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%;background:#e8f2fc}
+.view-services .service-icon img{width:23px;height:23px;filter:invert(36%) sepia(76%) saturate(708%) hue-rotate(176deg) brightness(90%)}
+.view-services .service-tag{display:inline-flex;align-items:center;min-height:30px;padding:5px 12px;border:1px solid #d3e4f2;border-radius:100px;background:#f7fbff;color:#2866a6;font:600 12px/1.2 Inter,Arial,sans-serif;letter-spacing:.03em;white-space:nowrap}
+.view-services .amc-scope .service-icon{background:#dcebf8}
+.view-services .amc-scope .service-tag{background:#fff;border-color:#bfd8ec;color:#205d98}
+@media(max-width:640px){.view-services .service-card-top{margin-bottom:18px}.view-services .service-icon{width:44px;height:44px}.view-services .service-tag{font-size:11px}}
+.view-services .service-grid{row-gap:40px;margin-top:24px}
+.view-services .service-grid .servicecard{position:relative;overflow:visible}
+.view-services .service-tag{position:absolute;top:-16px;right:24px;z-index:1;min-height:32px;padding:7px 15px;background:#fff;border-color:#dce7f0;box-shadow:0 3px 12px rgba(25,72,120,.08);text-transform:uppercase;font-size:11px;letter-spacing:.075em}
+@media(max-width:640px){.view-services .service-grid{row-gap:36px}.view-services .service-tag{right:18px}}
+.cms-replacement{display:block;max-width:100%;height:auto}.cms-added{max-width:100%;margin:1.5rem 0}.cms-added img{display:block;max-width:100%;height:auto;border-radius:14px}
+
+/* Header and home hero finish */
+.header{border:1px solid rgba(255,255,255,.78);background:rgba(245,249,253,.95);backdrop-filter:blur(16px);box-shadow:0 8px 25px rgba(15,53,96,.15)}
+.header .navrow{align-items:center}
+.header .identity{align-items:center}
+@media(min-width:901px){
+  .header #nav{position:relative;gap:0;padding:4px}
+  .header #nav>a:not(.button){display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;position:relative}
+  .header #nav::after{content:"";position:absolute;left:0;bottom:3px;height:2px;width:var(--nav-line-width,0px);background:#2866a6;border-radius:2px;transform:translateX(var(--nav-line-x,0px));opacity:0;pointer-events:none;transition:transform .22s ease,width .22s ease,opacity .15s ease}
+  .header #nav.has-nav-line::after{opacity:1}
+}
+.header .nav-contact{min-height:44px;justify-content:center}
+.header :is(a,button):focus-visible,.businesshero :is(a,button):focus-visible{outline:2px solid #2866a6;outline-offset:3px}
+.header :is(a,button):active,.businesshero .button:active{transform:scale(.97)}
+.businesshero{position:relative;isolation:isolate;background-image:radial-gradient(ellipse at 78% 18%,rgba(106,161,203,.28),transparent 52%),linear-gradient(112deg in oklch,#153b69 0%,#2867a6 55%,#194878 100%)}
+.businesshero::before{content:"";display:block;position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(216,235,250,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(216,235,250,.07) 1px,transparent 1px);background-size:64px 64px;mask-image:radial-gradient(ellipse at 76% 42%,#000 5%,transparent 72%)}
+.businesshero .hero-copy h1{text-wrap:balance;line-height:1.05;letter-spacing:-.02em}
+.businesshero .hero-stats strong{font-variant-numeric:tabular-nums}
+.businesshero .hero-stats .reveal-ready{opacity:1;transform:none}
+.businesshero .hero-copy h1{font-size:clamp(44px,4vw,57px)}
+.businesshero .hero-visual{content-visibility:auto;contain-intrinsic-size:auto 415px}
+@media(prefers-reduced-motion:no-preference){
+  .businesshero .hero-copy h1{animation:hero-heading-rise .5s cubic-bezier(.2,.7,.25,1) both}
+  .businesshero .hero-copy h1 em{display:inline-block;animation:hero-heading-rise .5s .04s cubic-bezier(.2,.7,.25,1) both}
+  .header :is(a,button),.businesshero .button{transition:transform .16s ease,background-color .18s ease,color .18s ease}
+  @keyframes hero-heading-rise{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(max-width:900px){
+  .js .header nav.open{border-radius:20px;transform-origin:top;animation:menu-appear .2s ease-out both}
+  @keyframes menu-appear{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+}
+@media(max-width:640px){.businesshero .hero-copy h1{font-size:clamp(36px,9.6vw,48px)}}
+@media(prefers-reduced-motion:reduce){.header #nav::after{transition:none}}
+
+/* Shared public page finish */
+body:not(.admin-body):not(.admin-login-body) :is(h1,h2,h3){text-wrap:balance}
+body:not(.admin-body):not(.admin-login-body) :is(a,button,summary,input,select,textarea):focus-visible{outline:2px solid #2866a6;outline-offset:3px}
+body:not(.admin-body):not(.admin-login-body) :is(.button,.nav-contact,.wa-fab):active{transform:scale(.97)}
+.inner-hero,.pagehead{background-image:radial-gradient(ellipse at 78% 18%,rgba(106,161,203,.28),transparent 52%),linear-gradient(112deg in oklch,#153b69 0%,#2867a6 55%,#194878 100%)}
+.inner-hero h1,.pagehead h1,.businesshero h1{line-height:1.05}
+.inner-hero .actions,.hero-actions{gap:12px}
+.hero-stats strong,.identity-strip strong,.story-year strong,.company-facts{font-variant-numeric:tabular-nums}
+.client-logo img,.client-logo-img{object-fit:contain}
+.client-card,.client-tile{border-color:rgba(40,102,166,.15)}
+.story-collage:not(.coverage-map) img{border-radius:10px}
+.story-tags{align-items:center;row-gap:8px}
+:is(.servicecard,.product-card,.project-client,.sector-card,.plan,.package,.brand-directory,.service-contract-card,.purchase-help){border-color:rgba(40,102,166,.17)}
+:is(.service-grid,.project-active-grid,.sector-grid,.packagegrid){align-items:stretch}
+:is(.servicecard,.product-card,.project-client,.sector-card,.plan,.package){min-width:0}
+.premium-service .cardtop,.service-card-top{align-items:center}
+.checklist li{line-height:1.55}
+.brand-chips li{border-color:rgba(40,102,166,.16)}
+.coverage-index li{line-height:1.55}
+.facts-scroll{position:relative;overflow-x:auto;overscroll-behavior-x:contain}
+.company-facts th{position:sticky;left:0;z-index:1;background:#edf2f8}
+.company-facts :is(th,td){border-color:rgba(40,102,166,.15)}
+.simplefaq summary::after{width:13px;height:13px;margin-right:5px;border:0;background:linear-gradient(#5680a5,#5680a5) center/13px 1.5px no-repeat,linear-gradient(#5680a5,#5680a5) center/1.5px 13px no-repeat;transform:none}
+.simplefaq details[open] summary::after{transform:rotate(90deg);background:linear-gradient(#285f93,#285f93) center/13px 1.5px no-repeat}
+.contactgrid form{display:grid;gap:20px}
+.contactgrid :is(label,fieldset){min-width:0}
+.contactgrid label{line-height:1.45}
+.contactgrid :is(input,select,textarea){border-color:#d5e2ed;transition:border-color .16s ease,box-shadow .16s ease}
+.contactgrid :is(input,select,textarea):focus{border-color:#2866a6;box-shadow:0 0 0 3px rgba(40,102,166,.12)}
+.contactgrid .checks label{align-items:center}
+.contactgrid input[type=checkbox]{accent-color:#2866a6}
+.contactgrid .error{border:1px solid rgba(40,102,166,.25);border-radius:12px}
+.contactgrid button[aria-busy=true]{opacity:.75;cursor:wait}
+.footer-panel{border-color:rgba(40,102,166,.13);gap:clamp(24px,5vw,60px)}
+.footer-links a{display:flex;align-items:center;min-height:40px}
+.wa-card{transform-origin:bottom right}
+.wa-options a{min-height:40px;display:flex;align-items:center}
+.wa-fab:active{animation:none}
+@supports (interpolate-size:allow-keywords) and selector(::details-content){
+  @media(prefers-reduced-motion:no-preference){
+    .simplefaq details{interpolate-size:allow-keywords}
+    .simplefaq details::details-content{block-size:0;overflow:clip;transition:block-size .26s ease,content-visibility .26s allow-discrete}
+    .simplefaq details[open]::details-content{block-size:auto}
+    .simplefaq details[open]>p{animation:none}
+  }
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  :is(.servicecard,.product-card,.project-client,.sector-card,.plan,.package,.client-card){transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+  :is(.servicecard,.product-card,.project-client,.sector-card,.plan,.package,.client-card):hover{transform:translateY(-3px);border-color:rgba(40,102,166,.35);box-shadow:0 9px 22px rgba(23,62,112,.09)}
+  .client-card img{transition:transform .2s ease}
+  .client-card:hover img{transform:scale(1.04)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .wa-card:not([hidden]){animation:popover-in .18s ease-out both}
+  @keyframes popover-in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .contactgrid .error{animation:form-notice .24s ease-out}
+  @keyframes form-notice{0%,100%{transform:translateX(0)}30%{transform:translateX(-3px)}65%{transform:translateX(3px)}}
+  .repair-scene:not(.scene-visible) svg *{animation-play-state:paused!important}
+}
+@media(max-width:640px){
+  .footer-links a{min-height:44px}
+  .mobile-contact-bar{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+  .contactgrid form{gap:17px}
+}
+
+/* Keep FAQ motion on the outer disclosure when JavaScript is available. */
+.simplefaq details.faq-animated::details-content{block-size:auto;transition:none;overflow:visible}
+.simplefaq details.faq-animated[open]>p{animation:none}
+.footer-panel{gap:clamp(18px,3vw,36px);padding:24px 28px}
+.footer-links h3{margin:0 0 5px;line-height:1.3}
+.footer-links a{min-height:32px;margin:0;line-height:1.4}
+.footer-links p{margin:5px 0 0;line-height:1.45}
+.contactgrid select,.admin-body select{appearance:none;background-color:#fff;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 18 18'%3E%3Cpath d='m4 7 5 5 5-5' fill='none' stroke='%232866a6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;padding-right:42px;min-height:46px;border:1px solid #c9dbe9;border-radius:10px;color:#20384e;cursor:pointer}
+.contactgrid select:hover,.admin-body select:hover{border-color:#85abc9}
+.contactgrid select:focus-visible,.admin-body select:focus-visible{outline:2px solid #2866a6;outline-offset:2px}
+@media(max-width:700px){
+  .view-about .facts-scroll{overflow:visible;border-radius:12px}
+  .view-about .company-facts{min-width:0;width:100%;table-layout:fixed;font-size:15px}
+  .view-about .company-facts th,.view-about .company-facts td{padding:11px 10px;overflow-wrap:anywhere;line-height:1.45;position:static}
+  .view-about .company-facts th{width:36%}
+  .footer-panel{padding:20px;gap:16px}
+  .footer-links a{min-height:32px}
+}
+
+/* Native disclosure content animates in both directions without measuring it. */
+.simplefaq details[open]>p{animation:none}
+@supports (interpolate-size:allow-keywords) and selector(::details-content){
+  @media(prefers-reduced-motion:no-preference){
+    .simplefaq details{interpolate-size:allow-keywords}
+    .simplefaq details::details-content{block-size:0;opacity:0;overflow:clip;transition:block-size .34s cubic-bezier(.22,.7,.25,1),opacity .24s ease,content-visibility .34s allow-discrete}
+    .simplefaq details[open]::details-content{block-size:auto;opacity:1}
+  }
+}
+@media(max-width:700px){
+  .view-home .company-story{display:flex;flex-direction:column;align-items:stretch;gap:24px}
+  .view-home .company-story .story-copy{order:0}
+  .view-home .company-story .coverage-map{order:1;margin:0;width:100%}
+}
+.select-menu{position:relative;display:block;width:100%;margin-top:5px;font-weight:400}
+.select-menu select{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;opacity:0;pointer-events:none}
+.select-menu-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;text-align:left;padding:10px 13px;border:1px solid #c9dbe9;border-radius:10px;background:#fff;color:#20384e;font-size:16px;font-weight:400}
+.select-menu-trigger::after{content:"";width:8px;height:8px;flex:none;border-right:2px solid #2866a6;border-bottom:2px solid #2866a6;transform:translateY(-2px) rotate(45deg);transition:transform .18s ease}
+.select-menu.is-open .select-menu-trigger::after{transform:translateY(2px) rotate(225deg)}
+.select-menu-trigger:focus-visible,.select-menu.is-open .select-menu-trigger{outline:2px solid #2866a6;outline-offset:2px}
+.select-menu-list{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 5px);max-height:min(240px,45vh);overflow:auto;overscroll-behavior:contain;padding:5px;background:#fff;border:1px solid #c9dbe9;border-radius:12px;box-shadow:0 10px 28px rgba(23,62,112,.16)}
+.select-menu-list[hidden]{display:none}
+.select-menu.opens-up .select-menu-list{top:auto;bottom:calc(100% + 5px)}
+.select-menu-option{display:block;padding:10px 11px;border-radius:7px;color:#20384e;font-size:15px;line-height:1.4;cursor:pointer}
+.select-menu-option.is-active{background:#edf4fa;color:#174d83}
+.select-menu-option[aria-selected=true]{font-weight:600;color:#174d83}
+@media(prefers-reduced-motion:reduce){.select-menu-trigger::after{transition:none}}
+
+/* Keep the inquiry form controls in the same visual family as its menus. */
+.contactgrid form :is(input:not([type=checkbox]):not([type=hidden]),textarea){
+  border:1px solid #c9dbe9;border-radius:10px;background:#fff;
+  min-height:46px;padding:10px 13px;color:#20384e
+}
+.contactgrid form textarea{padding:13px;min-height:130px}
+.contactgrid form :is(input:not([type=checkbox]):not([type=hidden]),textarea):focus{
+  outline:2px solid #2866a6;outline-offset:2px
+}
+.contactgrid fieldset{border:1px solid #c9dbe9;border-radius:12px;padding:14px 16px}
+.contactgrid .checks label{gap:9px;margin-bottom:8px}
+.contactgrid .checks input{margin:0;flex:none;accent-color:#2866a6;box-shadow:none}
+.contactgrid form .button{border-radius:10px;min-height:46px;padding:11px 18px}
+
+/* The animated panel owns its height; avoid competing native disclosure
+   transitions and scroll anchoring while the list changes size. */
+.simplefaq{overflow-anchor:none}
+.simplefaq details.faq-motion::details-content,
+.simplefaq details.faq-motion[open]::details-content{
+  block-size:auto;opacity:1;transition:none;overflow:visible
+}
+.faq-answer{overflow:hidden}
+.simplefaq .faq-answer>p{
+  margin:0;padding:0 36px 22px 0;border:0;background:transparent;
+  font-size:16px;line-height:1.7;color:#516b82
+}
+.simplefaq summary::after{
+  width:14px;height:14px;border:0;flex:none;
+  background:linear-gradient(#5680a5,#5680a5) center/14px 2px no-repeat,
+             linear-gradient(#5680a5,#5680a5) center/2px 14px no-repeat;
+  transform:rotate(0);transition:transform .18s ease
+}
+.simplefaq details.faq-motion.faq-expanded summary::after,
+.simplefaq details:not(.faq-motion)[open] summary::after{
+  background:linear-gradient(#285f93,#285f93) center/14px 2px no-repeat,
+             linear-gradient(#285f93,#285f93) center/2px 14px no-repeat;
+  transform:rotate(45deg)
+}
+.simplefaq details.faq-motion:not(.faq-expanded) summary::after{
+  background:linear-gradient(#5680a5,#5680a5) center/14px 2px no-repeat,
+             linear-gradient(#5680a5,#5680a5) center/2px 14px no-repeat;
+  transform:rotate(0)
+}
+@media(max-width:640px){.simplefaq .faq-answer>p{font-size:15px;padding-right:12px}}
+@media(prefers-reduced-motion:reduce){.simplefaq summary::after{transition:none}}
+
+@media(max-width:700px){
+  .focused-hero .actions{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .focused-hero .actions .button{width:100%;justify-content:center;gap:12px;text-align:center}
+  .focused-hero .actions .textlink{align-self:center;justify-content:center;gap:8px;min-height:40px;padding:6px 0;color:#fff;border:0}
+  .focused-hero .actions .textlink span{color:inherit}
+}
+.simplefaq .faqs{position:relative}
+.simplefaq .faq-answer-ghost{position:absolute;pointer-events:none;z-index:1}
+
+/* Keep the hero background flush with the top edge behind the floating nav. */
+body:not(.admin-body):not(.admin-login-body){display:flow-root}
+body:not(.admin-body):not(.admin-login-body)>.header{margin-top:0}

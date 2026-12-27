@@ -1,6 +1,6 @@
 const widget = document.querySelector(".wa-widget");
 if (widget) {
-  const number = "923202953225";
+  const number = widget.dataset.number || "923202953225";
   const page = widget.dataset.page;
   const fab = widget.querySelector(".wa-fab");
   const card = widget.querySelector(".wa-card");
@@ -13,9 +13,18 @@ if (widget) {
   };
   const intent = page === "products" ? "Compressor ya oil ki availability poochni hai?" : page === "services" ? "Chiller ya AMC ke baare mein baat karen?" : "Urgent Help?";
   nudge.querySelector("span").textContent = intent;
-  const openCard = () => { card.hidden = false; nudge.hidden = true; };
+  let closeTimer;
+  const openCard = () => { clearTimeout(closeTimer); card.hidden = false; nudge.hidden = true; };
   fab.addEventListener("click", openCard);
-  card.querySelector(".wa-card-close").addEventListener("click", () => { card.hidden = true; });
+  const closeCard = () => {
+    const finish = () => { card.hidden = true; fab.focus({preventScroll:true}); };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !card.animate) return finish();
+    card.animate([{opacity:1,transform:'translateY(0) scale(1)'},{opacity:0,transform:'translateY(5px) scale(.98)'}], {duration:120,easing:'ease-in'});
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(finish, 130);
+  };
+  card.querySelector(".wa-card-close").addEventListener("click", closeCard);
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !card.hidden) closeCard(); });
   closeNudge.addEventListener("click", () => { nudge.hidden = true; sessionStorage.setItem("wa-nudge-dismissed", "1"); });
   nudge.addEventListener("click", event => { if (!event.target.closest("button")) openCard(); });
   widget.querySelectorAll("[data-wa]").forEach(link => link.addEventListener("click", () => {

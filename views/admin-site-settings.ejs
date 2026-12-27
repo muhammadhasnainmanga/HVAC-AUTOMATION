@@ -1,0 +1,6 @@
+<%- include('admin-shell-head',{title:'Contact settings',active:'site-settings',route:''}) %>
+<p class="admin-eyebrow">BUSINESS CONTACT</p><h1>Contact settings</h1>
+<p>Update the company number used by the call buttons, WhatsApp links and contact details across the website.</p>
+<% if(notice){ %><div class="admin-success" role="status"><%= notice %></div><% } %>
+<section class="admin-add"><form method="post" action="/admin/site-settings"><input type="hidden" name="_csrf" value="<%= admin.csrf_token %>"><label>Business phone and WhatsApp number<input name="phone" value="<%= phone %>" inputmode="tel" autocomplete="tel" required></label><p>Use a Pakistani mobile number, such as 03202953225.</p><button type="submit">Save contact number</button></form></section>
+<%- include('admin-shell-foot') %>

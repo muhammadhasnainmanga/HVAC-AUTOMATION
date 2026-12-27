@@ -9,6 +9,9 @@ import * as content from "./content.js";
 import { detailFaqs } from "./detail-faqs.js";
 import { pakistanPath } from "./pakistan-map-path.js";
 import { innerPages, companyFacts, serviceNames, projectClients, clientLogos } from "./inner-content.js";
+import { adminRouter } from "./admin.js";
+import { applyContent } from "./cms.js";
+import * as cheerio from "cheerio";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -31,24 +34,10 @@ delete pages["/equipment"];
 pages['/about'][0]='About Hashim Engineering Associates | HVAC Company in Karachi Since 1998';
 pages['/services'][0]='HVAC Services in Karachi | Chiller Repair, AMC & Compressor Overhaul';
 pages['/projects'][0]='Clients & Projects | Hashim Engineering Associates';
-for(const name of ['about','services','projects']) app.get('/'+name+'.md',(_req,res)=>{
- const data=innerPages[name];
- let lines=['# '+data.title,'',data.intro,''];
- if(name==='about') lines.push('| Company fact | Details |','| --- | --- |',...companyFacts.map(([k,v])=>'| '+k+' | '+v+' |'),'| Coverage | '+content.cities.join(', ')+' |');
- if(name==='services') for(const s of content.services) lines.push('## '+serviceNames[s.slug],s.slug==='compressors'?'Workshop dismantling, inspection, overhaul, repair and recommissioning.':s.summary,...(s.slug==='compressors'?['Dismantling and inspection','Complete overhauls','Fault diagnosis and repair','Replacement support and recommissioning']:s.items).map(v=>'- '+v),'');
- if(name==='services') lines.push('## Brands we have worked on',content.brands[0].items.join(', '));
- if(name==='projects'){lines.push('## Current annual contracts','K-Electric · Shell Pakistan');for(const [sector,names] of Object.entries(projectClients))lines.push('## '+sector,...names.map(n=>'- '+n));lines.push('## Work locations',content.cities.join(', '),'Karachi: head office & workshop.');}
- for(const [q,a] of data.faq)lines.push('## '+q,a,'');
- lines.push('Request a free site assessment: /contact','WhatsApp: https://wa.me/923202953225');
- res.type('text/markdown').send(lines.join('\n'));
-});
+for(const name of ['about','services','projects']) app.get('/'+name+'.md',(_req,res)=>markdownPage('/'+name,res));
 for(const [slug,entries] of Object.entries(detailFaqs)){
  const url=slug==="contact"?"/contact":slug==="maintenance-contracts"?"/maintenance-contracts":"/services/"+slug;
- app.get(url+".md",(_req,res)=>{
-  const service=content.services.find(s=>s.slug===slug);
-  const title=service?serviceNames[slug]:"Contact Hashim Engineering Associates";
-  res.type("text/markdown").send(["# "+title,"",...(service?[service.summary,service.detail,""]:[]),...entries.flatMap(([q,a])=>["## "+q,a,""]),"Request a free site assessment: /contact"].join("\n"));
- });
+ app.get(url+".md",(_req,res)=>markdownPage(url,res));
 }
 app.get('/llms.txt',(_req,res)=>res.type('text/plain').send('# Hashim Engineering Associates\n\nCommercial and industrial HVAC engineering in Pakistan.\n\n- [About](/about.md): Company identity, Karachi workshop and facts.\n- [Services](/services.md): Chiller repairs, compressor overhauls, AMC, installation and controls.\n- [Projects](/projects.md): Current contracts, past clients and work locations.\n- [Products](/products): Compressors, parts and refrigeration oils.\n'));
 pages["/products"] = ["Compressors, Spare Parts & Refrigeration Oils", "Explore compressor supply, spare parts and refrigeration oil brands from Hashim Engineering Associates.", "products"];
@@ -69,19 +58,64 @@ for (const font of ["barlow", "barlow-condensed", "ibm-plex-mono", "instrument-s
   app.use("/fonts/" + font, express.static(path.join(root, "node_modules/@fontsource", font, "files")));
 }
 app.use("/icons", express.static(path.join(root, "node_modules/lucide-static/icons")));
+app.use("/vendor/lenis", express.static(path.join(root, "node_modules/lenis/dist")));
 app.use(express.urlencoded({extended:false, limit:"16kb", parameterLimit:40}));
 const blank = () => ({requestId:randomUUID(),equipment:[]});
-function page(req,res,route,extra={}) {
+function pageLocals(route,extra={}) {
   const [title,description,view] = pages[route] || ["Page not found", "Find your way back to our HVAC services.", "missing"];
-  res.render("page", {...content,detailFaqs,pakistanPath,innerPages,companyFacts,serviceNames,projectClients,clientLogos,title,description,view,route,site,service:content.services.find(s=>s.url===route),
-    values:blank(), errors:[], sent:false, ...extra});
+  return {...content,detailFaqs,pakistanPath,innerPages,companyFacts,serviceNames,projectClients,clientLogos,title,description,view,route,site,service:content.services.find(s=>s.url===route),values:blank(),errors:[],sent:false,...extra};
 }
+function renderBaseline(route) {
+  return new Promise((resolve,reject)=>app.render('page',pageLocals(route),(err,html)=>err?reject(err):resolve(html)));
+}
+async function markdownPage(route,res) {
+  try {
+    let html=await renderBaseline(route);
+    if(db) {
+      try {html=applyContent(html,await db`SELECT key,type,value FROM site_content WHERE page=${route} OR page='global'`);} catch(error) {console.error('Markdown content lookup failed',error.message);}
+    }
+    const $=cheerio.load(html);
+    const lines=['# '+$('main h1').first().text().replace(/\s+/g,' ').trim(),''];
+    $('main h1,main h2,main h3,main p,main li,main summary,.faqs summary,.faqs details p').each((_,element)=>{
+      const value=$(element).text().replace(/\s+/g,' ').trim();
+      if(!value) return;
+      if(element.name==='h1') return;
+      const prefix=element.name==='h2'?'## ':element.name==='h3'?'### ':element.name==='li'?'- ':element.name==='summary'?'#### ':'';
+      lines.push(prefix+value,'');
+    });
+    lines.push('Request a free site assessment: /contact');
+    res.type('text/markdown').send(lines.join('\n'));
+  } catch(error) {console.error('Markdown rendering failed',error);res.sendStatus(500);}
+}
+function page(req,res,route,extra={}) {
+  res.render('page',pageLocals(route,extra),async(err,html)=>{
+    if(err) return res.status(500).send('Page rendering failed.');
+    if(!db||!route) return res.send(html);
+    try {
+      const contentPage=extra.sent?'global':route;
+      const rows=await db`SELECT key,type,value FROM site_content WHERE page=${contentPage} OR page='global'`;
+      res.send(applyContent(html,rows));
+    } catch(error) {
+      console.error('Content lookup failed',error.message);
+      res.send(html);
+    }
+  });
+}
+app.get('/cms/media/:id',async(req,res)=>{
+  if(!db||!/^[0-9a-f-]{36}$/i.test(req.params.id)) return res.sendStatus(404);
+  try {const rows=await db`SELECT mime_type,encode(data,'base64') AS image_base64 FROM site_assets WHERE id=${req.params.id} LIMIT 1`;
+    if(!rows[0]) return res.sendStatus(404);
+    res.set('Content-Type',rows[0].mime_type).set('Cache-Control','public, max-age=86400').send(Buffer.from(rows[0].image_base64,'base64'));
+  } catch {res.sendStatus(404);}
+});
+app.use('/admin',adminRouter({db,renderBaseline}));
 app.get("/robots.txt", (_req,res) => res.type("text/plain").send(
-  ["User-agent: *","Allow: /","","User-agent: OAI-SearchBot","Allow: /","","User-agent: PerplexityBot","Allow: /","","User-agent: Claude-SearchBot","Allow: /","",...(site?["Sitemap: "+site+"/sitemap.xml",""]:[])].join("\n")));
-app.get("/sitemap.xml", (req,res) => {
+  ["User-agent: *","Allow: /","Disallow: /admin","","User-agent: OAI-SearchBot","Allow: /","Disallow: /admin","","User-agent: PerplexityBot","Allow: /","Disallow: /admin","","User-agent: Claude-SearchBot","Allow: /","Disallow: /admin","",...(site?["Sitemap: "+site+"/sitemap.xml",""]:[])].join("\n")));
+app.get("/sitemap.xml", async(req,res) => {
   const origin = site || req.protocol+"://"+req.get("host");
   const escapeXml = value => value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
-  const modified = statSync(path.join(root,"content.js")).mtime.toISOString().slice(0,10);
+  let modified = statSync(path.join(root,"content.js")).mtime.toISOString().slice(0,10);
+  if(db) {try {const [row]=await db`SELECT max(updated_at) AS changed_at FROM site_content`;if(row?.changed_at){const edited=new Date(row.changed_at).toISOString().slice(0,10);if(edited>modified) modified=edited;}} catch {}}
   const urls = [...Object.keys(pages),"/about.md","/services.md","/projects.md",...Object.keys(detailFaqs).map(slug=>(slug==="contact"?"/contact":slug==="maintenance-contracts"?"/maintenance-contracts":"/services/"+slug)+".md")];
   res.type("application/xml").send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>"<url><loc>"+escapeXml(origin+url)+"</loc><lastmod>"+modified+"</lastmod></url>").join("")+"</urlset>");
 });
