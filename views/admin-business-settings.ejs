@@ -1,10 +1,12 @@
 <%- include('admin-shell-head',{title:'Settings',active:'site-settings',route:''}) %>
-<p class="admin-eyebrow">SITE SETTINGS</p><h1>Contact and announcement</h1>
+<div class="admin-page-heading"><div><h1>Contact and announcement</h1><p>Update the public contact number and the announcement shown above the website header.</p></div></div>
 <% if(notice){ %><p class="admin-success" role="status"><%= notice %></p><% } %>
-<section class="admin-add"><form method="post" action="/admin/site-settings">
+<section class="admin-add admin-form-card"><form method="post" action="/admin/site-settings" data-admin-save>
 <input type="hidden" name="_csrf" value="<%= admin.csrf_token %>">
 <label class="admin-short-field">Business phone and WhatsApp number<input name="phone" value="<%= settings.contact_number %>" required></label>
-<label>Announcement text<input name="announcement_text" maxlength="240" value="<%= settings.announcement_text %>"></label>
+<label>Announcement text<input name="announcement_text" maxlength="240" value="<%= settings.announcement_text %>" data-announcement-input></label>
+<div class="admin-announcement-meta"><span data-announcement-count><%= (settings.announcement_text||'').length %>/240</span><span>Characters</span></div>
+<p class="admin-announcement-preview" data-announcement-preview><strong>Preview</strong><span><%= settings.announcement_text||'Your announcement will appear here.' %></span></p>
 <label class="admin-business-check"><input type="checkbox" name="announcement_enabled" <%= settings.announcement_enabled==='true'?'checked':'' %>><span>Show announcement above header</span></label>
 <button type="submit">Save settings</button></form></section>
 <%- include('admin-shell-foot') %>

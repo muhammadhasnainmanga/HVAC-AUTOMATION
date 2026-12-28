@@ -1,1 +1,15 @@
-<%- include('admin-shell-head',{title:'Dashboard',active:'dashboard',route:''}) %><p class="admin-eyebrow">OVERVIEW</p><h1>Dashboard</h1><p>Review inquiries and manage your website content.</p><div class="admin-stat-grid"><div><strong><%= counts.total %></strong><span>Total form responses</span></div><div><strong><%= counts.recent %></strong><span>Last 30 days</span></div><div><strong><%= edits %></strong><span>Projects and services</span></div></div><div class="admin-section-head"><h2>Recent inquiries</h2><a href="/admin/inquiries">View all →</a></div><div class="admin-table-wrap"><table><thead><tr><th>Received</th><th>Organization</th><th>Contact</th><th>Service</th></tr></thead><tbody><% for(const row of recent){ %><tr><td><%= new Date(row.created_at).toLocaleDateString('en-PK') %></td><td><%= row.organization %></td><td><%= row.contact_person %></td><td><%= row.service||'General' %></td></tr><% } %><% if(!recent.length){ %><tr><td colspan="4">No responses yet.</td></tr><% } %></tbody></table></div><div class="admin-section-head"><h2>Manage website</h2></div><div class="admin-page-grid"><% for(const [key,label] of [['projects','Projects'],['services','Services'],['about','About'],['facts','Company facts'],['photos','Photos'],['testimonials','Testimonials']]){ %><a href="/admin/manage/<%= key %>"><strong><%= label %></strong><span>Manage entries →</span></a><% } %></div><%- include('admin-shell-foot') %>
+<%- include('admin-shell-head',{title:'Dashboard',active:'dashboard',route:''}) %>
+<h1>Dashboard</h1>
+<p>Review inquiries and manage your website content.</p>
+<div class="admin-stat-grid" aria-label="Website activity">
+  <div><strong><%= counts.total %></strong><span>Total form responses</span></div>
+  <div><strong><%= counts.recent %></strong><span>Last 30 days</span></div>
+  <div><strong><%= edits %></strong><span>Projects and services</span></div>
+</div>
+<div class="admin-section-head"><h2>Recent inquiries</h2><a href="/admin/inquiries">View all <span aria-hidden="true">→</span></a></div>
+<% if(recent.length){ %><div class="admin-table-wrap admin-dashboard-table"><table><thead><tr><th>Received</th><th>Organization</th><th>Contact</th><th>Service</th></tr></thead><tbody>
+  <% for(const row of recent){ %><tr><td data-label="Received"><%= new Date(row.created_at).toLocaleDateString('en-PK') %></td><td data-label="Organization"><%= row.organization %></td><td data-label="Contact"><%= row.contact_person %></td><td data-label="Service"><%= row.service||'General' %></td></tr><% } %>
+</tbody></table></div><% } else { %><p class="admin-empty admin-dashboard-empty">No responses yet.</p><% } %>
+<div class="admin-section-head"><h2>Manage website</h2></div>
+<div class="admin-page-grid"><% for(const [key,label] of [['projects','Projects'],['services','Services'],['about','About'],['facts','Company facts'],['photos','Photos'],['testimonials','Testimonials']]){ %><a href="/admin/manage/<%= key %>"><strong><%= label %></strong><span>Manage entries</span></a><% } %></div>
+<%- include('admin-shell-foot') %>

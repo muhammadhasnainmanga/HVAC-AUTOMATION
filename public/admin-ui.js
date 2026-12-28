@@ -8,6 +8,7 @@ function setDrawer(open, returnFocus = true) {
   drawerOpen = open && mobile.matches;
   document.body.classList.toggle('admin-drawer-open', drawerOpen);
   toggle.setAttribute('aria-expanded', String(drawerOpen));
+  toggle.setAttribute('aria-label', drawerOpen ? 'Close menu' : 'Open menu');
   sidebar.inert = mobile.matches && !drawerOpen;
   if (main) main.inert = drawerOpen;
   if (drawerOpen) sidebar.querySelector('a')?.focus();
@@ -34,13 +35,93 @@ if (toggle && sidebar) {
   });
   mobile.addEventListener('change', () => setDrawer(false, false));
 }
-const search = document.querySelector('#project-search');
+const search = document.querySelector('[data-entry-search]');
 if (search) {
-  const rows = [...document.querySelectorAll('.admin-table-wrap tbody tr')];
-  search.addEventListener('input', () => {
+  const rows = [...document.querySelectorAll('.admin-list-page .admin-table-wrap tbody tr')];
+  const clear = document.querySelector('.admin-search-clear');
+  const syncSearch = () => {
     const term = search.value.trim().toLocaleLowerCase();
     rows.forEach(row => { row.hidden = !row.textContent.toLocaleLowerCase().includes(term); });
+    clear.hidden = !search.value;
+    clear.classList.toggle('is-visible', Boolean(search.value));
+  };
+  search.addEventListener('input', () => {
+    syncSearch();
   });
+  clear?.addEventListener('click', () => { search.value = ''; syncSearch(); search.focus(); });
+  syncSearch();
+}
+const statusFilter = document.querySelector('#inquiry-status-filter');
+if (statusFilter) {
+  const cards = [...document.querySelectorAll('.admin-inquiry[data-inquiry-status]')];
+  const count = document.querySelector('[data-inquiry-count]');
+  statusFilter.addEventListener('change', () => {
+    let visible = 0;
+    cards.forEach(card => {
+      const show = statusFilter.value === 'all' || card.dataset.inquiryStatus === statusFilter.value;
+      card.hidden = !show;
+      if (show) visible++;
+    });
+    if (count) count.textContent = visible + (visible === 1 ? ' response' : ' responses');
+  });
+}
+const announcementInput = document.querySelector('[data-announcement-input]');
+if (announcementInput) {
+  const count = document.querySelector('[data-announcement-count]');
+  const preview = document.querySelector('[data-announcement-preview]');
+  const previewText = preview?.querySelector('span');
+  const enabled = document.querySelector('input[name="announcement_enabled"]');
+  const syncAnnouncement = () => {
+    if (count) count.textContent = announcementInput.value.length + '/240';
+    if (previewText) previewText.textContent = announcementInput.value || 'Your announcement will appear here.';
+    preview?.classList.toggle('is-disabled', Boolean(enabled && !enabled.checked));
+  };
+  announcementInput.addEventListener('input', syncAnnouncement);
+  enabled?.addEventListener('change', syncAnnouncement);
+  syncAnnouncement();
+}
+document.querySelectorAll('form[data-admin-save]').forEach(form => {
+  form.addEventListener('submit', event => {
+    if (!form.reportValidity()) { event.preventDefault(); return; }
+    if (form.dataset.submitting === 'true') { event.preventDefault(); return; }
+    form.dataset.submitting = 'true';
+    if (form.dataset.successMessage) sessionStorage.setItem('admin-submit-success', form.dataset.successMessage);
+    const button = event.submitter || form.querySelector('button[type="submit"],button:not([type])');
+    if (!button) return;
+    button.dataset.originalText = button.textContent.trim();
+    button.textContent = form.closest('.login-panel') ? 'Signing in…' : 'Saving…';
+    button.classList.add('is-loading');
+    button.disabled = true;
+  });
+});
+const showAdminToast = toast => {
+  toast.classList.add('admin-toast');
+  let timer;
+  const dismiss = () => {
+    timer = setTimeout(() => {
+      toast.classList.add('is-leaving');
+      setTimeout(() => toast.remove(), 220);
+    }, 4000);
+  };
+  dismiss();
+  toast.addEventListener('pointerenter', () => clearTimeout(timer));
+  toast.addEventListener('pointerleave', dismiss);
+};
+document.querySelectorAll('.admin-success[role="status"]').forEach(showAdminToast);
+const submittedNotice = sessionStorage.getItem('admin-submit-success');
+if (submittedNotice) {
+  sessionStorage.removeItem('admin-submit-success');
+  const toast = document.createElement('div');
+  toast.className = 'admin-success';
+  toast.setAttribute('role', 'status');
+  toast.textContent = submittedNotice;
+  document.body.append(toast);
+  showAdminToast(toast);
+}
+if (document.querySelector('.admin-error[role="alert"]')) {
+  const error = document.querySelector('.admin-error[role="alert"]');
+  error.classList.add('is-shaking');
+  document.querySelector('.admin-form-card input:not([type="hidden"]),.login-panel input')?.focus({preventScroll:true});
 }
 const upload = document.querySelector('.admin-upload');
 if (upload) {
@@ -188,24 +269,43 @@ if (projectHeading && entry) {
   entry.before(modal);
   modal.append(entry);
   let opener = null;
+  let dirty = false;
+  let submitting = false;
+  const form = entry.querySelector('form');
+  const dirtyNote = document.createElement('p');
+  dirtyNote.className = 'admin-unsaved-note';
+  dirtyNote.setAttribute('role', 'status');
+  dirtyNote.textContent = 'You have unsaved changes';
+  dirtyNote.hidden = true;
+  entry.querySelector('h2')?.after(dirtyNote);
+  form?.addEventListener('input', () => { dirty = true; dirtyNote.hidden = false; });
+  form?.addEventListener('change', () => { dirty = true; dirtyNote.hidden = false; });
+  form?.addEventListener('submit', () => { submitting = true; });
+  const confirmClose = () => !dirty || submitting || window.confirm('Discard your unsaved changes?');
   function openForm(source) {
     opener = source;
+    dirty = false;
+    submitting = false;
+    dirtyNote.hidden = true;
     modal.showModal();
     entry.querySelector('input:not([type=hidden]):not([type=checkbox])')?.focus();
   }
-  close.addEventListener('click', () => modal.close());
+  close.addEventListener('click', () => { if (confirmClose()) modal.close(); });
   entry.querySelector('.admin-form-cancel')?.addEventListener('click', event => {
-    event.preventDefault(); modal.close();
+    event.preventDefault(); if (!confirmClose()) return; modal.close();
     history.replaceState(null, '', location.pathname);
   });
-  projectHeading.querySelector('a').addEventListener('click', event => {
+  document.querySelectorAll('[data-entry-open]').forEach(openLink => openLink.addEventListener('click', event => {
     if (new URL(event.currentTarget.href).pathname === location.pathname) {
       event.preventDefault(); openForm(event.currentTarget);
     }
-  });
+  }));
+  modal.addEventListener('cancel', event => { if (!confirmClose()) event.preventDefault(); });
   modal.addEventListener('close', () => {
+    dirty = false;
+    dirtyNote.hidden = true;
     if (location.hash === '#entry-form') history.replaceState(null, '', location.pathname + location.search);
-    (opener || projectHeading.querySelector('a'))?.focus();
+    (opener || projectHeading.querySelector('[data-entry-open]'))?.focus();
   });
   if (location.hash === '#entry-form') openForm(null);
 }
