@@ -29,74 +29,282 @@ body.admin-body,body.admin-login-body{margin:0;background:#f5f8fa;color:var(--ad
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.admin-page-grid a{transition:transform .2s ease,box-shadow .2s ease}.admin-page-grid a:hover{transform:translateY(-3px);box-shadow:0 9px 22px rgba(23,62,112,.1)}}
 @media(prefers-reduced-motion:reduce){.admin-sidebar nav a,.admin-pages a{transition:none}}
 
-/* Projects list and edit form — sample polish */
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap,
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add{
-  border-color:rgba(40,102,166,.16);border-radius:12px;
-  box-shadow:0 4px 14px rgba(23,62,112,.05)
+/* Admin workspace shell */
+:root{--admin-blue:#205fa8;--admin-navy:#194b88;--admin-ink:#213751;--admin-muted:#63758c;--admin-line:rgba(33,55,81,.10);--admin-wash:#f5f8fc}
+body.admin-body{background:var(--admin-wash);color:var(--admin-ink);font-family:Inter,Arial,sans-serif}
+.admin-layout{grid-template-columns:240px minmax(0,1fr)}
+.admin-sidebar{
+  background:#fff;color:var(--admin-ink);border-right:1px solid var(--admin-line);
+  box-shadow:none;padding:24px 16px 16px;gap:24px;height:100dvh
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap :is(th,td){
-  padding:10px 16px;vertical-align:middle;font-variant-numeric:tabular-nums
+.admin-sidebar .admin-brand{padding:0 12px;color:var(--admin-ink)}
+.admin-sidebar .admin-brand small{color:var(--admin-muted);font-size:9px}
+.admin-sidebar nav{display:grid;gap:2px}
+.admin-sidebar nav a{
+  display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;
+  border-radius:10px;color:var(--admin-ink);font:500 14.5px/1.3 Inter,Arial,sans-serif;
+  transition:background-color .12s ease-out,transform .12s ease-out
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap th{
-  background:#f5f8fc;color:#63758c
+.admin-sidebar nav a img{width:18px;height:18px;opacity:.8}
+.admin-sidebar nav a:hover{background:var(--admin-wash);color:var(--admin-ink)}
+.admin-sidebar nav a.active,.admin-sidebar nav a.active:hover{
+  background:var(--admin-blue);color:#fff;box-shadow:0 4px 14px rgba(32,95,168,.25)
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap tbody tr:hover{
-  background:#f5f8fc
+.admin-sidebar nav a.active img{filter:brightness(0) invert(1);opacity:1}
+.admin-sidebar nav .admin-nav-divider{margin-top:16px;position:relative}
+.admin-sidebar nav .admin-nav-divider::before{
+  content:"";position:absolute;top:-9px;left:12px;right:12px;border-top:1px solid var(--admin-line)
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td:first-child img{
-  display:inline-block;vertical-align:middle;object-fit:contain;
-  width:56px;height:40px;margin-right:12px;border-radius:6px
+.admin-sidebar nav .admin-nav-child{padding-left:28px}
+.admin-account{margin-top:auto;padding:12px 0 0;border-top:1px solid var(--admin-line);display:grid;gap:8px}
+.admin-sidebar .admin-account form{position:static;margin:0}
+.admin-account>span{padding:0 12px;color:var(--admin-muted);font-size:13px}
+.admin-account strong{color:var(--admin-ink)}
+.admin-logout,.admin-sidebar .admin-logout{
+  position:static;width:100%;min-height:40px;padding:8px 12px;border:1px solid var(--admin-line);
+  border-radius:10px;background:#fff;color:var(--admin-ink);font-weight:500
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td:last-child{
-  white-space:nowrap
+.admin-sidebar .admin-logout:hover{background:var(--admin-wash)}
+.admin-top{position:sticky;top:0;z-index:10;height:56px;padding:0 32px;justify-content:flex-start;gap:12px;color:var(--admin-muted);font-size:13px}
+.admin-menu-toggle{display:none}
+.admin-body :is(a,button,input,select,textarea):focus-visible{
+  outline:2px solid var(--admin-blue);outline-offset:2px
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td:last-child form{
-  display:inline-flex;vertical-align:middle
+.admin-sidebar nav a:active,.admin-primary:active,.admin-add button:active{transform:scale(.98)}
+.admin-body button{font-family:Inter,Arial,sans-serif}
+.admin-content{padding:32px 32px 80px}
+
+/* Projects sample */
+.admin-content:has(.admin-list-heading) h1{font:600 28px/1.15 Archivo,Arial,sans-serif;letter-spacing:-.02em;margin:0;color:var(--admin-ink)}
+.admin-list-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+.admin-primary,.admin-add button{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;
+  padding:8px 16px;border:0;border-radius:10px;background:var(--admin-blue);
+  color:#fff;font:600 14px/1.4 Inter,Arial,sans-serif;white-space:nowrap;text-decoration:none
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td:last-child :is(a,button){
-  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
-  padding:8px 12px;border:0;border-radius:8px;background:transparent;
-  color:#2866a6;font:600 14px Inter,Arial,sans-serif
+.admin-primary img{width:18px;height:18px;filter:brightness(0) invert(1)}
+.admin-primary:hover,.admin-add button:hover{background:var(--admin-navy)}
+.admin-list-tools{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.admin-list-tools label{font-size:13px;font-weight:500;color:var(--admin-muted)}
+.admin-list-tools input{max-width:300px;min-height:44px}
+.admin-body:has(.admin-list-heading) .admin-table-wrap,.admin-body:has(.admin-list-heading) .admin-add{
+  background:#fff;border:1px solid var(--admin-line);border-radius:14px;
+  box-shadow:0 1px 2px rgba(33,55,81,.04)
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td:last-child :is(a,button):hover{
-  background:rgba(40,102,166,.08)
+.admin-body:has(.admin-list-heading) .admin-table-wrap{overflow:visible}
+.admin-body:has(.admin-list-heading) .admin-table-wrap table{table-layout:fixed}
+.admin-body:has(.admin-list-heading) .admin-table-wrap th{
+  position:sticky;top:56px;z-index:2;
+  height:40px;padding:8px 16px;background:var(--admin-wash);color:var(--admin-muted);
+  font:600 12px/1.3 Inter,Arial,sans-serif;text-transform:uppercase;letter-spacing:.06em
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add form{
-  max-width:640px
+.admin-body:has(.admin-list-heading) .admin-table-wrap th:first-child{width:51%}
+.admin-body:has(.admin-list-heading) .admin-table-wrap th:nth-child(2){width:29%}
+.admin-body:has(.admin-list-heading) .admin-table-wrap th:last-child{text-align:right}
+.admin-body:has(.admin-list-heading) .admin-table-wrap td{
+  height:56px;padding:4px 16px;vertical-align:middle;border-bottom:1px solid var(--admin-line);
+  font-size:15px;font-weight:500;font-variant-numeric:tabular-nums
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add label:has(input[type=checkbox]){
-  display:flex;align-items:center;gap:8px;min-height:44px
+.admin-body:has(.admin-list-heading) .admin-table-wrap tr:last-child td{border-bottom:0}
+.admin-body:has(.admin-list-heading) .admin-table-wrap tbody tr:hover{background:var(--admin-wash)}
+.admin-body:has(.admin-list-heading) .admin-table-wrap td:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.admin-body:has(.admin-list-heading) .admin-thumb{
+  display:inline-block;width:40px;height:40px;padding:4px;margin-right:12px;vertical-align:middle;
+  object-fit:contain;border:1px solid var(--admin-line);border-radius:8px;background:#fff
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add input[type=checkbox]{
-  display:inline-block;width:18px;height:18px;min-height:0;margin:0;padding:0;
-  accent-color:#2866a6;flex:none
+.admin-entry-name{vertical-align:middle;text-transform:uppercase;font-size:14px;font-weight:600}
+.admin-category{color:var(--admin-muted);font-size:14px;margin-right:6px}
+.admin-status{display:inline-block;padding:2px 8px;border-radius:6px;background:#e8f1fa;color:var(--admin-blue);font-size:12px;font-weight:500}
+.admin-status.is-hidden{background:var(--admin-wash);color:var(--admin-muted)}
+.admin-body:has(.admin-list-heading) .admin-table-wrap td:last-child{text-align:right;white-space:nowrap}
+.admin-delete-form{display:inline-flex;vertical-align:middle;margin:0}
+.admin-body:has(.admin-list-heading) .admin-table-wrap td:last-child :is(a,button){
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;
+  border:0;border-radius:10px;background:transparent;color:var(--admin-blue);
+  font:500 14px/1.4 Inter,Arial,sans-serif
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add :is(input:not([type=checkbox]):not([type=hidden]),select,textarea){
-  border-radius:8px
+.admin-body:has(.admin-list-heading) .admin-table-wrap td:last-child button{color:var(--admin-muted)}
+.admin-body:has(.admin-list-heading) .admin-table-wrap td:last-child :is(a,button):hover{background:var(--admin-wash)}
+.admin-body:has(.admin-list-heading) .admin-table-wrap td:last-child button:is(:hover,:focus-visible){color:#9a3412}
+.admin-body:has(.admin-list-heading) .admin-add{padding:24px;margin-top:24px;scroll-margin-top:16px}
+.admin-body:has(.admin-list-heading) .admin-add h2{font:600 22px/1.2 Archivo,Arial,sans-serif;margin-bottom:16px}
+.admin-body:has(.admin-list-heading) .admin-add form{max-width:640px;gap:20px}
+.admin-body:has(.admin-list-heading) .admin-add label{gap:6px;font-size:13.5px;font-weight:500;margin:0}
+.admin-body:has(.admin-list-heading) .admin-add :is(input:not([type=checkbox]):not([type=hidden]),select,textarea){
+  border:1px solid var(--admin-line);border-radius:10px;min-height:44px;padding:10px 12px
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add button{
-  min-height:44px;white-space:nowrap
+.admin-body:has(.admin-list-heading) .admin-add :is(input,select,textarea):focus-visible{
+  border-color:var(--admin-blue);outline:2px solid var(--admin-blue);outline-offset:2px
 }
-.admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add a{
-  color:#2866a6;display:inline-flex;align-items:center;min-height:44px
+.admin-body:has(.admin-list-heading) .admin-add label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;min-height:44px}
+.admin-body:has(.admin-list-heading) .admin-add input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--admin-blue)}
+.admin-body:has(.admin-list-heading) .admin-add input[type=file]{border-style:dashed}
+.admin-body:has(.admin-list-heading) .admin-add select{
+  appearance:none;padding-right:36px;
+  background-image:url('/icons/chevron-down.svg');background-repeat:no-repeat;background-position:right 12px center;background-size:16px
 }
-@media(max-width:640px){
-  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap{
-    overflow:visible
+.admin-body:has(.admin-list-heading) .admin-add button{min-height:44px}
+.admin-confirm{width:min(400px,calc(100% - 32px));padding:24px;border:1px solid var(--admin-line);border-radius:14px;color:var(--admin-ink);box-shadow:0 8px 24px rgba(33,55,81,.12)}
+.admin-confirm::backdrop{background:rgba(33,55,81,.3)}
+.admin-confirm p{margin:12px 0 20px;overflow-wrap:anywhere}
+.admin-confirm>div{display:flex;justify-content:flex-end;gap:8px}
+.admin-confirm button{min-height:44px;padding:8px 16px;border:1px solid var(--admin-line);border-radius:10px;background:#fff;color:var(--admin-ink);font-weight:600}
+.admin-confirm [data-confirm]{background:#b42f20;color:#fff;border-color:transparent}
+.admin-table-wrap tr[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){
+  .admin-confirm[open]{animation:admin-dialog-in .18s ease-out}
+  @keyframes admin-dialog-in{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+}
+@media(max-width:850px){
+  .admin-layout{display:block}
+  .admin-sidebar{
+    position:fixed;inset:0 auto 0 0;width:min(280px,calc(100vw - 48px));height:100dvh;
+    z-index:40;transform:translateX(-100%);visibility:hidden;transition:transform .18s ease-out,visibility .18s
   }
-  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap :is(table,tbody){
-    display:block;width:100%
-  }
-  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap thead{
-    display:none
-  }
-  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap tr{
-    display:grid;grid-template-columns:minmax(0,1fr);padding:8px 12px;
-    border-bottom:1px solid rgba(40,102,166,.16)
-  }
-  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-table-wrap td{
-    display:block;border:0;padding:4px 0;overflow-wrap:anywhere
-  }
-  .admin-body:has(.admin-sidebar a[href="/admin/manage/projects"].active) .admin-add{padding:16px}
+  .admin-drawer-open .admin-sidebar{transform:translateX(0);visibility:visible}
+  .admin-drawer-open .admin-layout::before{content:"";position:fixed;inset:0;background:rgba(33,55,81,.25);z-index:39}
+  .admin-menu-toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border:1px solid var(--admin-line);border-radius:10px;background:#fff;color:var(--admin-ink)}
+  .admin-menu-toggle img{width:18px;height:18px}
+  .admin-content{padding:24px 16px 60px}
+  .admin-top{padding:0 16px;position:sticky;top:0;z-index:10}
+  .admin-body:has(.admin-list-heading) .admin-table-wrap table,
+  .admin-body:has(.admin-list-heading) .admin-table-wrap tbody{display:block;width:100%}
+  .admin-body:has(.admin-list-heading) .admin-table-wrap thead{display:none}
+  .admin-body:has(.admin-list-heading) .admin-table-wrap tr{display:grid;grid-template-columns:1fr;padding:8px 12px;border-bottom:1px solid var(--admin-line)}
+  .admin-body:has(.admin-list-heading) .admin-table-wrap td{display:block;height:auto;padding:4px 0;border:0;text-align:left!important}
+  .admin-list-tools{align-items:stretch;flex-direction:column;gap:6px}
+  .admin-list-tools input{max-width:none}
+  .admin-body:has(.admin-list-heading) .admin-add{padding:16px}
+  .admin-list-heading{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){.admin-sidebar,.admin-sidebar nav a{transition:none}}
+
+.admin-drawer-close{display:none}
+.admin-upload{display:grid;gap:6px;padding:12px;border:1px dashed var(--admin-line);border-radius:14px}
+.admin-upload small{color:var(--admin-muted);font-size:13px}
+.admin-upload-preview:not([hidden]){display:flex;align-items:center;gap:12px;margin-top:6px}
+.admin-upload-preview img{width:56px;height:56px;object-fit:contain;border:1px solid var(--admin-line);border-radius:8px;padding:4px}
+.admin-upload input::file-selector-button{border:1px solid var(--admin-line);border-radius:8px;background:var(--admin-wash);color:var(--admin-ink);padding:6px 10px;margin-right:10px;font:500 13px Inter,Arial,sans-serif;cursor:pointer}
+.admin-body .admin-upload-preview button{background:transparent;color:var(--admin-blue);padding:8px 12px}
+@media(max-width:850px){
+  .admin-drawer-close{display:block;position:absolute;top:24px;right:8px;width:36px;height:36px;border:1px solid var(--admin-line);border-radius:10px;background:#fff;color:var(--admin-ink);font-size:22px}
+  .admin-sidebar .admin-brand{padding-right:28px}
+}
+
+/* Project editor */
+.admin-entry-dialog{width:min(720px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--admin-line);border-radius:14px;color:var(--admin-ink);box-shadow:0 8px 24px rgba(33,55,81,.12);overflow:auto}
+.admin-entry-dialog::backdrop{background:rgba(33,55,81,.3)}
+.admin-body:has(.admin-list-heading) .admin-entry-dialog .admin-add{position:relative;margin:0;padding:24px;border:0;box-shadow:none}
+.admin-entry-dialog .admin-add h2{padding-right:40px}
+.admin-body .admin-entry-dialog .admin-entry-close{position:absolute;top:16px;right:16px;width:40px;height:40px;padding:0;background:transparent;color:var(--admin-muted);font-size:24px}
+.admin-entry-dialog .admin-add form{width:100%}
+.admin-body:has(.admin-list-heading) .admin-add label:has(input[type=checkbox]){display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.admin-upload-zone{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px;border:1px dashed var(--admin-line);border-radius:10px}
+.admin-upload-zone.is-dragging{border-color:var(--admin-blue);background:var(--admin-wash)}
+.admin-body:has(.admin-list-heading) .admin-upload .admin-file-trigger{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border:1px solid var(--admin-line);border-radius:10px;color:var(--admin-blue);cursor:pointer}
+.admin-file-trigger input[type=file]{position:absolute;width:1px!important;height:1px;min-height:0!important;padding:0!important;opacity:0;overflow:hidden}
+.admin-file-trigger:focus-within{outline:2px solid var(--admin-blue);outline-offset:2px}
+.admin-upload-preview span{overflow-wrap:anywhere;font-size:13px;color:var(--admin-muted)}
+.admin-select-field{position:relative;display:grid;gap:6px}
+.admin-select-field select[hidden],.admin-select-options[hidden],.admin-upload-preview[hidden]{display:none!important}
+.admin-body:has(.admin-list-heading) .admin-add .admin-select-trigger{display:block;width:100%;min-height:44px;padding:10px 36px 10px 12px;text-align:left;border:1px solid var(--admin-line);border-radius:10px;background:#fff url('/icons/chevron-down.svg') no-repeat right 12px center / 16px;color:var(--admin-ink);font:500 15px Inter,Arial,sans-serif}
+.admin-select-options{position:absolute;top:100%;left:0;right:0;z-index:3;margin-top:4px;padding:4px;background:#fff;border:1px solid var(--admin-line);border-radius:10px;box-shadow:0 4px 14px rgba(33,55,81,.1);max-height:240px;overflow:auto}
+.admin-select-options [role=option]{padding:10px 12px;border-radius:6px;cursor:pointer;font-size:14px}
+.admin-select-options [role=option]:is(:hover,.is-highlighted){background:var(--admin-wash);color:var(--admin-blue)}
+.admin-select-options [aria-selected=true]{font-weight:600;color:var(--admin-blue)}
+
+/* Shared admin control finish */
+.admin-list-heading h1{font:600 28px/1.15 Archivo,Arial,sans-serif;letter-spacing:-.02em;margin:0;color:var(--admin-ink)}
+.admin-list-heading .admin-primary{min-height:40px}
+.admin-body :is(button,.admin-primary){font-family:Inter,Arial,sans-serif;cursor:pointer}
+.admin-body button{min-height:40px;padding:8px 12px;border:1px solid transparent;border-radius:10px;background:var(--admin-blue);color:#fff;font:500 14px/1.4 Inter,Arial,sans-serif;cursor:pointer}
+.admin-body button:hover{background:var(--admin-navy)}
+.admin-body button:focus-visible,.admin-body a:focus-visible,.admin-body input:focus-visible,.admin-body textarea:focus-visible,.admin-body select:focus-visible{outline:2px solid var(--admin-blue);outline-offset:2px}
+.admin-body :is(button,.admin-primary):active{transform:scale(.97)}
+.admin-body .admin-add button,.admin-body .admin-inquiry button,.admin-body .admin-field button,.admin-body .admin-account button,.admin-body .admin-confirm button,.admin-body .admin-entry-close{
+  min-height:40px;border-radius:10px;font:500 14px/1.4 Inter,Arial,sans-serif;cursor:pointer
+}
+.admin-body .admin-row-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;white-space:nowrap}
+.admin-body .admin-row-actions a,.admin-body .admin-row-actions button{
+  display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 12px;
+  border:0;border-radius:10px;background:transparent;color:var(--admin-blue);
+  font:500 14px/1.4 Inter,Arial,sans-serif;text-decoration:none
+}
+.admin-body .admin-row-actions :is(a,button):hover{background:var(--admin-wash)}
+.admin-body .admin-row-actions button{color:var(--admin-muted)}
+.admin-body .admin-row-actions button:is(:hover,:focus-visible){color:#9a3412;background:#fff2ed}
+.admin-body .admin-confirm [data-confirm]{background:#b42f20;color:#fff;border-color:transparent}
+.admin-entry-name.is-project-name{text-transform:uppercase}
+.admin-body:has(.admin-list-heading) .admin-fact-value{font-variant-numeric:tabular-nums}
+.admin-body:has(.admin-list-heading) tr:has(.admin-fact-value) .admin-entry-name{text-transform:none}
+.admin-empty{text-align:center!important;padding:28px!important;color:var(--admin-muted);font-weight:400!important}
+.admin-add form{max-width:640px}
+.admin-body .admin-add form{gap:20px}
+.admin-add label{gap:6px}
+.admin-add :is(input:not([type=checkbox]):not([type=hidden]),textarea,.admin-select-trigger),.admin-inquiry :is(input,textarea,.admin-select-trigger),.admin-body select{
+  min-height:44px;border:1px solid var(--admin-line);border-radius:10px;padding:10px 12px
+}
+.admin-add textarea,.admin-inquiry textarea{height:auto}
+.admin-add .admin-short-field{max-width:320px}
+.admin-add .admin-check-row,.admin-business-check{
+  display:flex!important;align-items:center;gap:10px!important;min-height:44px;padding:0 4px;cursor:pointer
+}
+.admin-body .admin-check-row input[type=checkbox],.admin-body .admin-business-check input[type=checkbox]{
+  appearance:none;flex:none;width:20px;height:20px;margin:0;border:1px solid #9baabd;border-radius:5px;background:#fff;padding:0
+}
+.admin-body .admin-check-row input[type=checkbox]:checked,.admin-body .admin-business-check input[type=checkbox]:checked{
+  border-color:var(--admin-blue);background:var(--admin-blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 8 3.1 3.1L13 4.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat
+}
+@media(prefers-reduced-motion:no-preference){
+ .admin-body .admin-check-row input[type=checkbox]:checked,.admin-body .admin-business-check input[type=checkbox]:checked{animation:admin-check-settle .16s ease-out}
+ @keyframes admin-check-settle{50%{transform:scale(1.08)}}
+}
+.admin-select-field,.admin-select-control{position:relative;display:block}
+.admin-select-field select[hidden],.admin-select-control select[hidden]{display:none!important}
+.admin-body .admin-select-trigger{
+  display:block;width:100%;min-height:44px;padding:10px 36px 10px 12px;text-align:left;
+  border:1px solid var(--admin-line);border-radius:10px;
+  background:#fff url('/icons/chevron-down.svg') no-repeat right 12px center / 16px;
+  color:var(--admin-ink);font:500 15px/1.4 Inter,Arial,sans-serif
+}
+.admin-select-options{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:5;margin:0;padding:4px;background:#fff;border:1px solid var(--admin-line);border-radius:10px;box-shadow:0 4px 14px rgba(33,55,81,.1);max-height:240px;overflow:auto}
+.admin-select-options [role=option]{padding:10px 12px;border-radius:6px;cursor:pointer;font-size:14px}
+.admin-select-options [role=option]:is(:hover,.is-highlighted){background:var(--admin-wash);color:var(--admin-blue)}
+.admin-select-options [aria-selected=true]{font-weight:600;color:var(--admin-blue)}
+.admin-upload{max-width:640px}
+.admin-upload-zone{min-height:64px}
+.admin-upload-zone.is-dragging{border-color:var(--admin-blue);background:var(--admin-wash)}
+.admin-body .admin-file-trigger{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:8px 12px;border:1px solid var(--admin-line);border-radius:10px;color:var(--admin-blue);cursor:pointer}
+.admin-file-trigger input[type=file]{position:absolute;width:1px!important;height:1px;min-height:0!important;padding:0!important;opacity:0;overflow:hidden}
+.admin-file-trigger:focus-within{outline:2px solid var(--admin-blue);outline-offset:2px}
+.admin-body .admin-upload-preview button{background:transparent;border-color:var(--admin-line);color:var(--admin-blue)}
+.admin-body .admin-upload-preview button:hover{background:var(--admin-wash)}
+.admin-business-check{width:max-content}
+.admin-select-control{min-width:0}
+.admin-inquiry form .admin-select-control{width:100%}
+.admin-entry-dialog{width:min(720px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:1px solid var(--admin-line);border-radius:14px;color:var(--admin-ink);box-shadow:0 8px 24px rgba(33,55,81,.12);overflow:auto}
+.admin-entry-dialog::backdrop,.admin-confirm::backdrop{background:rgba(33,55,81,.3)}
+.admin-body:has(.admin-list-heading) .admin-entry-dialog .admin-add{position:relative;margin:0;padding:24px;border:0;box-shadow:none}
+.admin-entry-dialog .admin-add h2{padding-right:40px}
+.admin-body .admin-entry-dialog .admin-entry-close{position:absolute;top:16px;right:16px;width:40px;height:40px;padding:0;background:transparent;color:var(--admin-muted);font-size:24px}
+.admin-entry-dialog .admin-add form{width:100%}
+.admin-body .admin-confirm [data-cancel]{background:#fff;color:var(--admin-ink)}
+.admin-body .admin-confirm [data-confirm]{background:#b42f20;color:#fff}
+@media(prefers-reduced-motion:no-preference){
+  .admin-entry-dialog[open],.admin-confirm[open]{animation:admin-dialog-in .18s ease-out}
+  .admin-select-options:not([hidden]){transform-origin:top;animation:admin-select-in .18s ease-out}
+  .admin-select-options:not([hidden]) [role=option]{animation:admin-option-in .15s ease-out both;animation-delay:calc(var(--option-index) * 30ms)}
+  @keyframes admin-select-in{from{opacity:0;transform:translateY(-4px) scaleY(.97)}to{opacity:1;transform:none}}
+  @keyframes admin-option-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+}
+@media(max-width:850px){
+ .admin-body:has(.admin-list-heading) .admin-row-actions{justify-content:flex-start}
+ .admin-list-heading{align-items:center}
+}
+@media(prefers-reduced-motion:no-preference){
+  .admin-entry-dialog[open],.admin-confirm[open]{animation:admin-dialog-in .18s ease-out}
+  .admin-select-options:not([hidden]){transform-origin:top;animation:admin-select-in .18s ease-out}
+  .admin-select-options:not([hidden]) [role=option]{animation:admin-option-in .15s ease-out both;animation-delay:calc(var(--option-index) * 30ms)}
+  @keyframes admin-select-in{from{opacity:0;transform:translateY(-4px) scaleY(.97)}to{opacity:1;transform:none}}
+  @keyframes admin-option-in{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
 }
